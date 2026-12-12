@@ -99,6 +99,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Bank reconciliation matching**: Automatically matches bank statement transactions with ledger lines and supports manual clearing.
 * **AR/AP ageing reports**: Tracks partner receivables and payables with FIFO payment allocation and ageing buckets.
 * **Fiscal year closing engine**: Automatically zero-out temporary Revenue/Expense accounts and transfers Net Profit/Loss to Retained Earnings.
+* **Automated revenue recognition & expense amortization (ASC 606 / IFRS 15)**: Supports straight-line, daily pro-rata, and milestone schedules with watermark tracking, prospective contract modifications, early termination settlements, and monthly waterfall forecasts.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1057,7 +1058,222 @@ class JournalEntryApprovalController extends Controller
 
 ---
 
-### 17. Running Tests
+### 17. Automated Revenue Recognition & Expense Amortization Engine (ASC 606 / IFRS 15)
+
+Automate deferred revenue recognition (e.g., annual SaaS subscriptions, support contracts, project retainers) and prepaid expense amortization (e.g., annual insurance, office leases) across contract periods with strict watermark idempotency, prospective contract modifications, early termination handling, and monthly waterfall forecasts.
+
+#### Supported Recognition Methods
+* **`straight_line`**: Equal monthly installments across the contract period (final period absorbs any rounding remainder).
+* **`daily_pro_rata`**: Exact calendar-day allocation per month (`amount * days_in_month / total_contract_days`), ideal for mid-month starts and leap years.
+* **`milestone`**: Recognizes revenue/expense only when explicit project milestones (percentage or fixed amount) are marked completed.
+
+#### A. Creating a Straight-Line Deferred Revenue Schedule (SaaS / Annual Contract)
+When your ERP collects an annual subscription upfront, book the cash to **Deferred Revenue (Liability)** and attach a recognition schedule:
+
+```php
+use Nml\FinCore\Facades\FinCore;
+use Nml\FinCore\Enums\RecognitionType;
+use Nml\FinCore\Enums\RecognitionMethod;
+
+// 1. Create a 12-month Straight-Line Deferred Revenue schedule (Rs. 10,000/month)
+$schedule = FinCore::createRecognitionSchedule([
+    'name'                => 'Annual SaaS Plan - Acme Corp',
+    'type'                => RecognitionType::DEFERRED_REVENUE->value, // Posts: Dr Deferred Revenue, Cr Revenue
+    'method'              => RecognitionMethod::STRAIGHT_LINE->value,
+    'deferred_account_id' => 14, // Deferred Subscription Revenue (Liability)
+    'pnl_account_id'      => 20, // SaaS Subscription Revenue (Revenue)
+    'total_amount'        => 120000.00,
+    'start_date'          => '2026-01-01',
+    'end_date'            => '2026-12-31',
+    'sbu_code'            => 'COLOMBO_SBU',
+    'sourceable_type'     => 'App\Models\Subscription', // Optional polymorphic ERP link
+    'sourceable_id'       => 108,
+    'partnerable_type'    => 'App\Models\Customer',
+    'partnerable_id'      => 42,
+]);
+```
+
+#### B. Creating a Daily Pro-Rata Prepaid Expense Schedule
+```php
+$insuranceSchedule = FinCore::createRecognitionSchedule([
+    'name'                => 'Annual Office Insurance Policy',
+    'type'                => RecognitionType::PREPAID_EXPENSE->value, // Posts: Dr Insurance Expense, Cr Prepaid Expense
+    'method'              => RecognitionMethod::DAILY_PRO_RATA->value,
+    'deferred_account_id' => 12, // Prepaid Insurance (Asset)
+    'pnl_account_id'      => 28, // Insurance Expense (Expense)
+    'total_amount'        => 59000.00,
+    'start_date'          => '2026-01-15',
+    'end_date'            => '2026-03-14',
+]);
+```
+
+#### C. Creating & Completing a Milestone-Based Schedule
+```php
+$projectSchedule = FinCore::createRecognitionSchedule([
+    'name'                => 'ERP Implementation Contract #402',
+    'type'                => RecognitionType::DEFERRED_REVENUE->value,
+    'method'              => RecognitionMethod::MILESTONE->value,
+    'deferred_account_id' => 14,
+    'pnl_account_id'      => 20,
+    'total_amount'        => 500000.00,
+    'start_date'          => '2026-01-01',
+    'end_date'            => '2026-06-30',
+    'milestones'          => [
+        ['name' => 'Discovery & Architecture', 'percentage' => 30, 'scheduled_date' => '2026-02-15'],
+        ['name' => 'Core Build & UAT',         'percentage' => 40, 'scheduled_date' => '2026-04-30'],
+        ['name' => 'Go-Live Signoff',          'percentage' => 30, 'scheduled_date' => '2026-06-30'],
+    ],
+]);
+
+// When project manager signs off Milestone 1 in your ERP, recognize it immediately:
+$milestoneLine = $projectSchedule->lines()->first();
+FinCore::completeRecognitionMilestone(
+    line: $milestoneLine,
+    completionDate: '2026-02-20',
+    autoPost: true,
+    userId: auth()->id()
+);
+```
+
+#### D. Processing Due Recognitions (Programmatic, Artisan CLI & Laravel Scheduler)
+```php
+// Programmatically post all due lines as of a specific date (idempotent via watermark tracking)
+$result = FinCore::processDueRecognitions(asOfDate: '2026-03-31');
+
+// Format of the returned array:
+// [
+//     'as_of_date'          => '2026-03-31',
+//     'processed_count'     => 3,
+//     'total_recognized'    => 30000.00,
+//     'entries'             => [JournalEntry, ...],
+//     'schedules_completed' => [1]
+// ]
+```
+
+Run via Artisan CLI:
+```bash
+# Process all due recognition & amortization schedules as of today
+php artisan fincore:process-recognition
+
+# Process as of a specific month-end date or for a single schedule ID
+php artisan fincore:process-recognition --date=2026-03-31
+php artisan fincore:process-recognition --id=5 --date=2026-03-31
+```
+
+Schedule automatically in your Laravel ERP's `routes/console.php`:
+```php
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('fincore:process-recognition')->dailyAt('00:10');
+```
+
+#### E. Prospective Contract Modification & Early Termination
+```php
+// 1. Mid-term contract upgrade / extension (preserves already-posted lines & watermark, recalculates future lines)
+$updated = FinCore::modifyRecognitionSchedule($schedule, [
+    'total_amount' => 180000.00,
+    'end_date'     => '2027-03-31',
+    'reason'       => 'Mid-term seat upgrade + 3 month extension',
+]);
+
+// 2. Early termination with pro-rata refund (cancels pending lines, Dr Deferred Revenue / Cr Bank)
+$termination = FinCore::terminateRecognitionSchedule(
+    schedule: $schedule,
+    terminationDate: '2026-06-01',
+    reason: 'Customer cancelled contract with pro-rata refund',
+    accelerateRemaining: false,
+    refundAccountId: $bankAccountId,
+    userId: auth()->id()
+);
+
+// 3. Or early termination with accelerated recognition (non-refundable buyout -> posts remaining balance to P&L)
+$accelerated = FinCore::terminateRecognitionSchedule(
+    schedule: $schedule,
+    terminationDate: '2026-06-01',
+    reason: 'Non-refundable contract buyout',
+    accelerateRemaining: true
+);
+```
+
+#### F. Generating a Monthly Waterfall Forecast Report (ERP CFO Dashboard)
+```php
+$waterfall = FinCore::getRecognitionWaterfall(
+    startDate: '2026-01-01',
+    endDate: '2026-12-31',
+    type: RecognitionType::DEFERRED_REVENUE->value, // Optional filter
+    sbuCode: 'COLOMBO_SBU'                          // Optional SBU filter
+);
+
+// Format of the returned array:
+// [
+//     'start_date'      => '2026-01-01',
+//     'end_date'        => '2026-12-31',
+//     'total_posted'    => 30000.00,
+//     'total_pending'   => 90000.00,
+//     'total_scheduled' => 120000.00,
+//     'months'          => [
+//         '2026-01' => ['month' => '2026-01', 'posted' => 10000.00, 'pending' => 0.00, 'total' => 10000.00],
+//         '2026-04' => ['month' => '2026-04', 'posted' => 0.00, 'pending' => 10000.00, 'total' => 10000.00],
+//         ...
+//     ]
+// ]
+```
+
+#### G. Real-World ERP Controller Integration Example
+```php
+namespace App\Http\Controllers;
+
+use App\Models\Subscription;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Nml\FinCore\Enums\RecognitionMethod;
+use Nml\FinCore\Enums\RecognitionType;
+use Nml\FinCore\Facades\FinCore;
+
+class SubscriptionBillingController extends Controller
+{
+    public function activateAnnualPlan(Request $request, Subscription $subscription)
+    {
+        return DB::transaction(function () use ($subscription) {
+            // 1. Record upfront cash receipt into Deferred Revenue (Liability)
+            $receipt = FinCore::createJournalEntry([
+                'date'             => $subscription->starts_at->toDateString(),
+                'reference'        => "SUB-{$subscription->id}",
+                'description'      => "Annual plan payment for {$subscription->customer->name}",
+                'sbu_code'         => $subscription->branch_code,
+                'journalable_type' => Subscription::class,
+                'journalable_id'   => $subscription->id,
+                'lines'            => [
+                    ['account_id' => config('erp.accounts.bank'), 'type' => 'debit', 'amount' => $subscription->total_amount],
+                    ['account_id' => config('erp.accounts.deferred_revenue'), 'type' => 'credit', 'amount' => $subscription->total_amount],
+                ],
+            ]);
+            $receipt->post();
+
+            // 2. Automatically generate the 12-month IFRS 15 recognition schedule
+            $schedule = FinCore::createRecognitionSchedule([
+                'name'                => "Subscription #{$subscription->id} - {$subscription->plan_name}",
+                'type'                => RecognitionType::DEFERRED_REVENUE->value,
+                'method'              => RecognitionMethod::DAILY_PRO_RATA->value,
+                'deferred_account_id' => config('erp.accounts.deferred_revenue'),
+                'pnl_account_id'      => config('erp.accounts.subscription_revenue'),
+                'total_amount'        => $subscription->total_amount,
+                'start_date'          => $subscription->starts_at->toDateString(),
+                'end_date'            => $subscription->ends_at->toDateString(),
+                'sbu_code'            => $subscription->branch_code,
+                'sourceable_type'     => Subscription::class,
+                'sourceable_id'       => $subscription->id,
+            ]);
+
+            return response()->json(['schedule_code' => $schedule->code, 'lines' => $schedule->lines->count()]);
+        });
+    }
+}
+```
+
+---
+
+### 18. Running Tests
 
 Run the package test suite using PHPUnit:
 

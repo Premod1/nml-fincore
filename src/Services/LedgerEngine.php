@@ -1137,6 +1137,81 @@ class LedgerEngine
         return (new ApprovalWorkflowEngine())->getApprovalHistory($entry);
     }
 
+    /**
+     * Create a Revenue Recognition (IFRS 15 / ASC 606) or Prepaid Expense Amortization schedule.
+     */
+    public function createRecognitionSchedule(array $data): \Nml\FinCore\Models\RecognitionSchedule
+    {
+        return (new RevenueRecognitionEngine())->createSchedule($data);
+    }
+
+    /**
+     * Process and post all due revenue recognition and expense amortization lines as of a given date.
+     */
+    public function processDueRecognitions(
+        ?string $asOfDate = null,
+        ?int $userId = null,
+        ?int $scheduleId = null
+    ): array {
+        return (new RevenueRecognitionEngine())->processDueRecognitions($asOfDate, $userId, $scheduleId);
+    }
+
+    /**
+     * Mark a milestone schedule line as completed and optionally post its recognition entry.
+     */
+    public function completeRecognitionMilestone(
+        \Nml\FinCore\Models\RecognitionScheduleLine|int $line,
+        ?string $completionDate = null,
+        bool $autoPost = true,
+        ?int $userId = null
+    ): \Nml\FinCore\Models\RecognitionScheduleLine {
+        return (new RevenueRecognitionEngine())->completeMilestone($line, $completionDate, $autoPost, $userId);
+    }
+
+    /**
+     * Prospectively modify an active recognition schedule (amount/end_date/milestones).
+     */
+    public function modifyRecognitionSchedule(
+        \Nml\FinCore\Models\RecognitionSchedule|int $schedule,
+        array $changes,
+        ?string $effectiveDate = null
+    ): \Nml\FinCore\Models\RecognitionSchedule {
+        return (new RevenueRecognitionEngine())->modifySchedule($schedule, $changes, $effectiveDate);
+    }
+
+    /**
+     * Terminate a recognition schedule early, cancelling pending lines and optionally accelerating or refunding remaining balance.
+     */
+    public function terminateRecognitionSchedule(
+        \Nml\FinCore\Models\RecognitionSchedule|int $schedule,
+        string $terminationDate,
+        string $reason,
+        bool $accelerateRemaining = false,
+        ?int $refundAccountId = null,
+        ?int $userId = null
+    ): array {
+        return (new RevenueRecognitionEngine())->terminateSchedule(
+            $schedule,
+            $terminationDate,
+            $reason,
+            $accelerateRemaining,
+            $refundAccountId,
+            $userId
+        );
+    }
+
+    /**
+     * Generate a monthly recognition/amortization waterfall forecast (Posted vs Pending).
+     */
+    public function getRecognitionWaterfall(
+        string $startDate,
+        string $endDate,
+        ?string $type = null,
+        ?string $sbuCode = null
+    ): array {
+        return (new RevenueRecognitionEngine())->getRecognitionWaterfall($startDate, $endDate, $type, $sbuCode);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

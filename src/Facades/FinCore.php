@@ -40,6 +40,12 @@ use Illuminate\Support\Facades\Facade;
  * @method static bool canApproveJournalEntry(\Nml\FinCore\Models\JournalEntry|int $entry, int|string $userId, ?string $role = null)
  * @method static \Illuminate\Support\Collection getPendingApprovals(int|string|null $userId = null, ?string $role = null)
  * @method static \Illuminate\Support\Collection getApprovalHistory(\Nml\FinCore\Models\JournalEntry|int $entry)
+ * @method static \Nml\FinCore\Models\RecognitionSchedule createRecognitionSchedule(array $data)
+ * @method static array processDueRecognitions(?string $asOfDate = null, ?int $userId = null, ?int $scheduleId = null)
+ * @method static \Nml\FinCore\Models\RecognitionScheduleLine completeRecognitionMilestone(\Nml\FinCore\Models\RecognitionScheduleLine|int $line, ?string $completionDate = null, bool $autoPost = true, ?int $userId = null)
+ * @method static \Nml\FinCore\Models\RecognitionSchedule modifyRecognitionSchedule(\Nml\FinCore\Models\RecognitionSchedule|int $schedule, array $changes, ?string $effectiveDate = null)
+ * @method static array terminateRecognitionSchedule(\Nml\FinCore\Models\RecognitionSchedule|int $schedule, string $terminationDate, string $reason, bool $accelerateRemaining = false, ?int $refundAccountId = null, ?int $userId = null)
+ * @method static array getRecognitionWaterfall(string $startDate, string $endDate, ?string $type = null, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
