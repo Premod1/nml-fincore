@@ -1628,6 +1628,22 @@ class LedgerEngine
         return (new ComparativeStatementEngine())->getComparativeBalanceSheet($dates, $sbuCode);
     }
 
+    public function createJournalTemplate(array $data): \Nml\FinCore\Models\JournalEntryTemplate
+    {
+        return (new JournalTemplateEngine())->createTemplate($data);
+    }
+
+    public function instantiateJournalTemplate(
+        \Nml\FinCore\Models\JournalEntryTemplate|string|int $template,
+        array $params = [],
+        ?string $date = null,
+        ?string $reference = null,
+        bool $autoPost = false,
+        ?int $userId = null
+    ): \Nml\FinCore\Models\JournalEntry {
+        return (new JournalTemplateEngine())->instantiate($template, $params, $date, $reference, $autoPost, $userId);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

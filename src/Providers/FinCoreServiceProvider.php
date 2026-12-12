@@ -40,6 +40,7 @@ class FinCoreServiceProvider extends ServiceProvider
             $this->commands([
                 \Nml\FinCore\Console\Commands\ProcessRecurringJournalEntriesCommand::class,
                 \Nml\FinCore\Console\Commands\ProcessRecognitionSchedulesCommand::class,
+                \Nml\FinCore\Console\Commands\InstantiateJournalTemplateCommand::class,
             ]);
         }
     }

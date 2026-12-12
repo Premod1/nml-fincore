@@ -94,6 +94,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\Account reparentAccount(int $accountId, ?int $newParentId)
  * @method static array getComparativeIncomeStatement(array $periods, ?string $sbuCode = null)
  * @method static array getComparativeBalanceSheet(array $dates, ?string $sbuCode = null)
+ * @method static \Nml\FinCore\Models\JournalEntryTemplate createJournalTemplate(array $data)
+ * @method static \Nml\FinCore\Models\JournalEntry instantiateJournalTemplate(\Nml\FinCore\Models\JournalEntryTemplate|string|int $template, array $params = [], ?string $date = null, ?string $reference = null, bool $autoPost = false, ?int $userId = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

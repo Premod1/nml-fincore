@@ -110,6 +110,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Flexible key-value transaction tagging**: Attach arbitrary custom analytical tags (e.g., `campaign`, `vehicle_id`) to journal lines and run tag-filtered Trial Balances & summary reports without modifying your Chart of Accounts.
 * **Built-in financial ratios & KPI analytics**: Automatically computes Liquidity (Current/Quick/Cash), Solvency (Debt-to-Equity, Interest Coverage), Profitability (Gross/Net Margin, ROA, ROE), and Efficiency (Asset Turnover, DSO, DPO) ratios with historical trend comparisons.
 * **Comparative financial statements (YoY / QoQ)**: Generates multi-period comparative Balance Sheets and Income Statements with absolute and percentage trend variance columns.
+* **Parameterized journal entry templates**: Reusable memorized templates with safe formula-driven line calculations (e.g., `base_salary * 8%`) and one-click API or Artisan instantiation.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1726,7 +1727,29 @@ $compBs = FinCore::getComparativeBalanceSheet([
 
 ---
 
-### 29. Running Tests
+### 29. Parameterized Journal Entry Templates & Memorized Transactions
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+FinCore::createJournalTemplate([
+    'code'         => 'TPL-PAYROLL',
+    'name'         => 'Monthly Payroll Disbursement',
+    'lines_schema' => [
+        ['account_id' => $salaryExpId, 'type' => 'debit', 'formula' => 'base_salary'],
+        ['account_id' => $epfPayableId, 'type' => 'credit', 'formula' => 'base_salary * 8%'],
+        ['account_id' => $bankId, 'type' => 'credit', 'formula' => 'base_salary * 92%'],
+    ],
+]);
+
+// Instantiate via API or Artisan CLI:
+$entry = FinCore::instantiateJournalTemplate('TPL-PAYROLL', ['base_salary' => 100000], '2026-06-30', autoPost: true);
+// CLI: php artisan fincore:instantiate-template TPL-PAYROLL --param=base_salary=100000 --date=2026-06-30 --post
+```
+
+---
+
+### 30. Running Tests
 
 Run the package test suite using PHPUnit:
 
