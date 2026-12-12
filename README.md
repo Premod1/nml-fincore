@@ -4,6 +4,23 @@ NML FinCore is a robust, decoupled double-entry accounting engine designed for L
 
 ---
 
+## 💼 Done-For-You ERP Integration & Accounting Consulting
+
+Building a Laravel **ERP, POS, Inventory, or Billing system** and want a rock-solid accounting module integrated without spending weeks on accounting logic?
+
+**Hire me for Done-For-You integration & consulting:**
+* Full `nml-fincore` & `nml-fincore-pro` integration into your existing Laravel codebase
+* Custom Chart of Accounts design & multi-branch (SBU) setup
+* Automated ERP-to-Ledger posting hooks (Sales, Purchases, Payments, Inventory/COGS, Payroll)
+* VAT / Tax rules, Multi-Currency & IAS 21 Forex Revaluation setup
+* Custom financial statements, approval workflows, and team walkthrough
+
+👉 **WhatsApp:** [+94 76 468 6371 (Chat on WhatsApp)](https://wa.me/94764686371?text=Hi%20Pramod%2C%20I%27m%20interested%20in%20NML%20FinCore%20ERP%20integration%20and%20consulting.)  
+📧 **Email:** [premodsuraweera1@gmail.com](mailto:premodsuraweera1@gmail.com?subject=NML%20FinCore%20ERP%20Integration%20Inquiry)  
+🌐 **Website:** [premod.me](https://premod.me/)
+
+---
+
 ## 💖 NML FinCore PRO (Commercial UI Kit & ERP Auto-Posting Engine)
 
 Looking for a **Ready-Made QuickBooks-style Accounting Dashboard, Live Drill-Down Reports, and Zero-Accounting-Knowledge ERP Event Bridge**?
