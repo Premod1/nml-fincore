@@ -87,6 +87,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static array tagJournalLine(int $lineId, array $tags)
  * @method static array getTagTrialBalance(array $tags, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null)
  * @method static array getTagSummaryReport(string $tagKey, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null)
+ * @method static array getFinancialRatios(string $startDate, string $endDate, ?string $sbuCode = null)
+ * @method static array getFinancialRatioTrends(array $periods, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

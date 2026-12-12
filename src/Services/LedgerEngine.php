@@ -1589,6 +1589,16 @@ class LedgerEngine
         return (new LedgerTaggingEngine())->getTagSummaryReport($tagKey, $startDate, $endDate, $sbuCode);
     }
 
+    public function getFinancialRatios(string $startDate, string $endDate, ?string $sbuCode = null): array
+    {
+        return (new FinancialRatioEngine())->getFinancialRatios($startDate, $endDate, $sbuCode);
+    }
+
+    public function getFinancialRatioTrends(array $periods, ?string $sbuCode = null): array
+    {
+        return (new FinancialRatioEngine())->getRatioTrends($periods, $sbuCode);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

@@ -108,6 +108,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Batch payment runs & disbursement files**: Generates SEPA ISO 20022 (`pain.001.001.03`), NACHA ACH, and CSV vendor disbursement files with one-click bulk AP settlement posting.
 * **Early payment cash discounts & late interest**: Automates `2/10 Net 30` cash discount calculations (allowed/received) and overdue customer late payment interest accruals.
 * **Flexible key-value transaction tagging**: Attach arbitrary custom analytical tags (e.g., `campaign`, `vehicle_id`) to journal lines and run tag-filtered Trial Balances & summary reports without modifying your Chart of Accounts.
+* **Built-in financial ratios & KPI analytics**: Automatically computes Liquidity (Current/Quick/Cash), Solvency (Debt-to-Equity, Interest Coverage), Profitability (Gross/Net Margin, ROA, ROE), and Efficiency (Asset Turnover, DSO, DPO) ratios with historical trend comparisons.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1673,7 +1674,27 @@ $campaignReport = FinCore::getTagSummaryReport('campaign', '2026-06-01', '2026-0
 
 ---
 
-### 27. Running Tests
+### 27. Built-in Financial Ratios & Performance KPI Analytics
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$ratios = FinCore::getFinancialRatios('2026-01-01', '2026-06-30', sbuCode: 'COLOMBO_SBU');
+// Returns:
+// 'liquidity'     => ['current_ratio', 'quick_ratio', 'cash_ratio']
+// 'solvency'      => ['debt_to_equity', 'debt_ratio', 'interest_coverage']
+// 'profitability' => ['gross_profit_margin_pct', 'net_profit_margin_pct', 'roa_pct', 'roe_pct']
+// 'efficiency'    => ['asset_turnover', 'dso_days', 'dpo_days']
+
+$trends = FinCore::getFinancialRatioTrends([
+    ['label' => 'Q1 2026', 'start_date' => '2026-01-01', 'end_date' => '2026-03-31'],
+    ['label' => 'Q2 2026', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30'],
+]);
+```
+
+---
+
+### 28. Running Tests
 
 Run the package test suite using PHPUnit:
 
