@@ -89,6 +89,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static array getTagSummaryReport(string $tagKey, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null)
  * @method static array getFinancialRatios(string $startDate, string $endDate, ?string $sbuCode = null)
  * @method static array getFinancialRatioTrends(array $periods, ?string $sbuCode = null)
+ * @method static array generateYearEndClosingAndOpeningVouchers(int $fiscalYearId, int $retainedEarningsAccountId, ?int $userId = null, bool $postOpeningVoucher = false)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

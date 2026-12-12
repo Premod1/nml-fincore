@@ -1599,6 +1599,15 @@ class LedgerEngine
         return (new FinancialRatioEngine())->getRatioTrends($periods, $sbuCode);
     }
 
+    public function generateYearEndClosingAndOpeningVouchers(
+        int $fiscalYearId,
+        int $retainedEarningsAccountId,
+        ?int $userId = null,
+        bool $postOpeningVoucher = false
+    ): array {
+        return (new FiscalYearClosingEngine())->generateClosingAndOpeningVouchers($fiscalYearId, $retainedEarningsAccountId, $userId, $postOpeningVoucher);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

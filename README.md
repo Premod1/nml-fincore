@@ -768,6 +768,14 @@ $closingEntry = FinCore::closeFiscalYear(
     retainedEarningsAccountId: 8,
     userId: 1 // Optional user ID of the approver
 );
+
+// Or generate full Year-End Closing Voucher + Multi-Currency Opening Balance Carry-Forward for Year N+1:
+$yearEnd = FinCore::generateYearEndClosingAndOpeningVouchers(
+    fiscalYearId: 1,
+    retainedEarningsAccountId: 8,
+    userId: 1,
+    postOpeningVoucher: false // Set true to auto-post opening balance voucher on Year N+1 start date
+);
 ```
 
 ---

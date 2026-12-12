@@ -151,4 +151,119 @@ class FiscalYearClosingEngine
             return $entry;
         });
     }
+
+    /**
+     * Perform full year-end closing (zeroing nominal accounts to Retained Earnings / Income Summary)
+     * and generate closing balance summary for Year N plus opening balance carry-forward voucher data
+     * (including multi-currency balance carry-forwards) for Year N+1.
+     */
+    public function generateClosingAndOpeningVouchers(
+        int $fiscalYearId,
+        int $retainedEarningsAccountId,
+        ?int $userId = null,
+        bool $postOpeningVoucher = false
+    ): array {
+        return DB::transaction(function () use ($fiscalYearId, $retainedEarningsAccountId, $userId, $postOpeningVoucher) {
+            $fiscalYear = FiscalYear::findOrFail($fiscalYearId);
+            $closingEntry = $this->closeFiscalYear($fiscalYearId, $retainedEarningsAccountId, $userId);
+
+            $prefix = config('accounting.table_prefix', 'fincore_');
+            $endDate = $fiscalYear->end_date->format('Y-m-d');
+            $nextStartDate = $fiscalYear->end_date->copy()->addDay()->format('Y-m-d');
+
+            // Compute permanent (Asset, Liability, Equity) ending balances including multi-currency breakdown
+            $permanentAccounts = Account::whereIn('type', [
+                AccountType::ASSET->value,
+                AccountType::LIABILITY->value,
+                AccountType::EQUITY->value,
+            ])->orderBy('code')->get()->keyBy('id');
+
+            $rows = DB::table($prefix . 'journal_entry_lines as lines')
+                ->join($prefix . 'journal_entries as entries', 'lines.journal_entry_id', '=', 'entries.id')
+                ->whereIn('lines.account_id', $permanentAccounts->keys()->all())
+                ->where('entries.status', JvStatus::POSTED->value)
+                ->whereDate('entries.date', '<=', $endDate)
+                ->select('lines.account_id', 'entries.currency')
+                ->selectRaw("SUM(CASE WHEN lines.type = 'debit' THEN lines.amount ELSE 0 END) as debit")
+                ->selectRaw("SUM(CASE WHEN lines.type = 'credit' THEN lines.amount ELSE 0 END) as credit")
+                ->selectRaw("SUM(CASE WHEN lines.type = 'debit' THEN COALESCE(lines.fc_amount, lines.amount) ELSE 0 END) as fc_debit")
+                ->selectRaw("SUM(CASE WHEN lines.type = 'credit' THEN COALESCE(lines.fc_amount, lines.amount) ELSE 0 END) as fc_credit")
+                ->groupBy('lines.account_id', 'entries.currency')
+                ->get();
+
+            $carryForward = [];
+            $multiCurrencyCarryForward = [];
+            $openingLines = [];
+
+            $byAccount = [];
+            foreach ($rows as $row) {
+                $acc = $permanentAccounts->get($row->account_id);
+                if (!$acc) {
+                    continue;
+                }
+
+                $net = round((float) $row->debit - (float) $row->credit, 2);
+                $fcNet = round((float) $row->fc_debit - (float) $row->fc_credit, 2);
+
+                if (abs($net) > 0.005) {
+                    $multiCurrencyCarryForward[] = [
+                        'account_id'         => $acc->id,
+                        'account_code'       => $acc->code,
+                        'account_name'       => $acc->name,
+                        'currency'           => $row->currency,
+                        'functional_balance' => $acc->hasNormalDebitBalance() ? $net : -$net,
+                        'fc_balance'         => $acc->hasNormalDebitBalance() ? $fcNet : -$fcNet,
+                    ];
+                }
+
+                $byAccount[$acc->id] = round(($byAccount[$acc->id] ?? 0.0) + $net, 2);
+            }
+
+            foreach ($byAccount as $accId => $netDebitMinusCredit) {
+                if (abs($netDebitMinusCredit) <= 0.005) {
+                    continue;
+                }
+                $acc = $permanentAccounts->get($accId);
+                $type = $netDebitMinusCredit > 0 ? 'debit' : 'credit';
+                $amt = abs($netDebitMinusCredit);
+
+                $carryForward[] = [
+                    'account_id'   => $acc->id,
+                    'account_code' => $acc->code,
+                    'account_name' => $acc->name,
+                    'account_type' => $acc->type->value,
+                    'side'         => $type,
+                    'amount'       => $amt,
+                ];
+
+                $openingLines[] = [
+                    'account_id'  => $acc->id,
+                    'type'        => $type,
+                    'amount'      => $amt,
+                    'description' => "Opening Balance Carry-Forward from {$fiscalYear->name} - {$acc->name}",
+                ];
+            }
+
+            $openingEntry = null;
+            if ($postOpeningVoucher && !empty($openingLines)) {
+                $openingEntry = (new LedgerEngine())->createJournalEntry([
+                    'date'        => $nextStartDate,
+                    'reference'   => 'OB-' . $fiscalYear->name . '-NEXT',
+                    'type'        => JvType::GENERAL->value,
+                    'description' => "Opening Balance Carry-Forward Voucher (from {$fiscalYear->name})",
+                    'lines'       => $openingLines,
+                ]);
+                $openingEntry->post(bypassPeriodLock: true, userId: $userId);
+            }
+
+            return [
+                'fiscal_year'                   => $fiscalYear->fresh(),
+                'closing_entry'                 => $closingEntry,
+                'opening_date'                  => $nextStartDate,
+                'opening_entry'                 => $openingEntry,
+                'carry_forward_balances'        => $carryForward,
+                'multi_currency_carry_forwards' => $multiCurrencyCarryForward,
+            ];
+        });
+    }
 }
