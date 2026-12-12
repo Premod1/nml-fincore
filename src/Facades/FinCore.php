@@ -96,6 +96,9 @@ use Illuminate\Support\Facades\Facade;
  * @method static array getComparativeBalanceSheet(array $dates, ?string $sbuCode = null)
  * @method static \Nml\FinCore\Models\JournalEntryTemplate createJournalTemplate(array $data)
  * @method static \Nml\FinCore\Models\JournalEntry instantiateJournalTemplate(\Nml\FinCore\Models\JournalEntryTemplate|string|int $template, array $params = [], ?string $date = null, ?string $reference = null, bool $autoPost = false, ?int $userId = null)
+ * @method static string exportSaftXml(string $startDate, string $endDate, array $companyInfo = [], ?string $sbuCode = null)
+ * @method static string exportXbrl(string $startDate, string $endDate, string $entityIdentifier = 'NML-FINCORE', ?string $sbuCode = null)
+ * @method static string exportExcelWorkbook(string $startDate, string $endDate, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

@@ -1644,6 +1644,21 @@ class LedgerEngine
         return (new JournalTemplateEngine())->instantiate($template, $params, $date, $reference, $autoPost, $userId);
     }
 
+    public function exportSaftXml(string $startDate, string $endDate, array $companyInfo = [], ?string $sbuCode = null): string
+    {
+        return (new ComplianceExportEngine())->exportSaftXml($startDate, $endDate, $companyInfo, $sbuCode);
+    }
+
+    public function exportXbrl(string $startDate, string $endDate, string $entityIdentifier = 'NML-FINCORE', ?string $sbuCode = null): string
+    {
+        return (new ComplianceExportEngine())->exportXbrl($startDate, $endDate, $entityIdentifier, $sbuCode);
+    }
+
+    public function exportExcelWorkbook(string $startDate, string $endDate, ?string $sbuCode = null): string
+    {
+        return (new ComplianceExportEngine())->exportExcelWorkbook($startDate, $endDate, $sbuCode);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

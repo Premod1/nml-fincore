@@ -111,6 +111,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Built-in financial ratios & KPI analytics**: Automatically computes Liquidity (Current/Quick/Cash), Solvency (Debt-to-Equity, Interest Coverage), Profitability (Gross/Net Margin, ROA, ROE), and Efficiency (Asset Turnover, DSO, DPO) ratios with historical trend comparisons.
 * **Comparative financial statements (YoY / QoQ)**: Generates multi-period comparative Balance Sheets and Income Statements with absolute and percentage trend variance columns.
 * **Parameterized journal entry templates**: Reusable memorized templates with safe formula-driven line calculations (e.g., `base_salary * 8%`) and one-click API or Artisan instantiation.
+* **OECD SAF-T, XBRL & Excel compliance exports**: Exports standardized OECD SAF-T XML audit files, IFRS XBRL financial statements, and multi-tab Excel workbooks with live formulas.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1749,7 +1750,19 @@ $entry = FinCore::instantiateJournalTemplate('TPL-PAYROLL', ['base_salary' => 10
 
 ---
 
-### 30. Running Tests
+### 30. OECD SAF-T, XBRL & Multi-Tab Excel Compliance Exports
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$saftXml  = FinCore::exportSaftXml('2026-01-01', '2026-12-31', ['name' => 'Acme Holdings', 'tax_registration' => 'VAT-12345']);
+$xbrlXml  = FinCore::exportXbrl('2026-01-01', '2026-12-31', entityIdentifier: 'ACME-LK');
+$excelXml = FinCore::exportExcelWorkbook('2026-01-01', '2026-12-31'); // Multi-tab Trial Balance, P&L, Balance Sheet with =SUM() formulas
+```
+
+---
+
+### 31. Running Tests
 
 Run the package test suite using PHPUnit:
 
