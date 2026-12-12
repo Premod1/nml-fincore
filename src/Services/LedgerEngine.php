@@ -1618,6 +1618,16 @@ class LedgerEngine
         return (new ChartOfAccountsTreeEngine())->reparentAccount($accountId, $newParentId);
     }
 
+    public function getComparativeIncomeStatement(array $periods, ?string $sbuCode = null): array
+    {
+        return (new ComparativeStatementEngine())->getComparativeIncomeStatement($periods, $sbuCode);
+    }
+
+    public function getComparativeBalanceSheet(array $dates, ?string $sbuCode = null): array
+    {
+        return (new ComparativeStatementEngine())->getComparativeBalanceSheet($dates, $sbuCode);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

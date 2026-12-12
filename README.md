@@ -109,6 +109,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Early payment cash discounts & late interest**: Automates `2/10 Net 30` cash discount calculations (allowed/received) and overdue customer late payment interest accruals.
 * **Flexible key-value transaction tagging**: Attach arbitrary custom analytical tags (e.g., `campaign`, `vehicle_id`) to journal lines and run tag-filtered Trial Balances & summary reports without modifying your Chart of Accounts.
 * **Built-in financial ratios & KPI analytics**: Automatically computes Liquidity (Current/Quick/Cash), Solvency (Debt-to-Equity, Interest Coverage), Profitability (Gross/Net Margin, ROA, ROE), and Efficiency (Asset Turnover, DSO, DPO) ratios with historical trend comparisons.
+* **Comparative financial statements (YoY / QoQ)**: Generates multi-period comparative Balance Sheets and Income Statements with absolute and percentage trend variance columns.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1706,7 +1707,26 @@ $trends = FinCore::getFinancialRatioTrends([
 
 ---
 
-### 28. Running Tests
+### 28. Comparative Financial Statements & Trend Variance (YoY / QoQ)
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$compPnl = FinCore::getComparativeIncomeStatement([
+    ['label' => 'Q1 2026', 'start_date' => '2026-01-01', 'end_date' => '2026-03-31'],
+    ['label' => 'Q2 2026', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30'],
+]);
+
+$compBs = FinCore::getComparativeBalanceSheet([
+    ['label' => 'FY 2025', 'date' => '2025-12-31'],
+    ['label' => 'FY 2026', 'date' => '2026-12-31'],
+]);
+// Each subsequent period includes `variance` with `_diff` and `_pct` metrics
+```
+
+---
+
+### 29. Running Tests
 
 Run the package test suite using PHPUnit:
 
