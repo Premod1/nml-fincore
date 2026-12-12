@@ -105,6 +105,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Comprehensive tax engine (WHT, compound & reverse charge)**: Supports multi-tier compound taxes (tax-on-tax), Input/Output VAT, reverse charge postings, Withholding Tax (WHT) certificates, partner tax exemptions, and tax audit summaries.
 * **Automated bank statement import & parser**: Ingests OFX, QIF, SWIFT MT940, and ISO 20022 CAMT.053 bank statements with SHA-256 duplicate detection and automatic staging for reconciliation.
 * **Customer & vendor credit/debit notes**: Issues Credit Memos (sales returns) and Vendor Debit Memos (purchase returns) with line-level invoice allocation and over-allocation protection.
+* **Batch payment runs & disbursement files**: Generates SEPA ISO 20022 (`pain.001.001.03`), NACHA ACH, and CSV vendor disbursement files with one-click bulk AP settlement posting.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1595,7 +1596,30 @@ FinCore::reopenSubLedger($fiscalPeriodId, 'ap', reason: 'External audit adjustme
 
 ---
 
-### 24. Running Tests
+### 24. Payment Run & Batch Disbursement Files (SEPA ISO 20022 / NACHA / CSV)
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$run = FinCore::createPaymentRun([
+    'payment_date'    => '2026-06-25',
+    'bank_account_id' => $bankAccountId,
+    'ap_account_id'   => $apAccountId,
+    'format'          => 'sepa_xml', // 'sepa_xml', 'nacha_ach', or 'csv'
+    'currency'        => 'EUR',
+    'items'           => [
+        ['vendor_name' => 'Alpha Supplies', 'vendor_account' => 'DE89370400440532013001', 'amount' => 35000.00, 'reference' => 'BILL-01'],
+        ['vendor_name' => 'Beta Logistics', 'vendor_account' => 'DE89370400440532013002', 'amount' => 15000.00, 'reference' => 'BILL-02'],
+    ],
+]);
+
+// Download $run->file_content and dispatch to post the bulk AP settlement entry:
+$dispatched = FinCore::dispatchPaymentRun($run->id, userId: auth()->id());
+```
+
+---
+
+### 25. Running Tests
 
 Run the package test suite using PHPUnit:
 

@@ -1546,6 +1546,16 @@ class LedgerEngine
         return (new BankMatchingRuleEngine())->matchReconciliationByRules($reconciliationId, $autoClear, $minConfidence);
     }
 
+    public function createPaymentRun(array $data): \Nml\FinCore\Models\PaymentRun
+    {
+        return (new PaymentRunEngine())->createPaymentRun($data);
+    }
+
+    public function dispatchPaymentRun(int $paymentRunId, ?int $userId = null): \Nml\FinCore\Models\PaymentRun
+    {
+        return (new PaymentRunEngine())->dispatchPaymentRun($paymentRunId, $userId);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

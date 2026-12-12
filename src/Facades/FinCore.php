@@ -80,6 +80,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static array rollForwardUnusedBudget(int $accountId, int $fromYear, int $fromMonth, int $toYear, int $toMonth, ?string $sbuCode = null)
  * @method static \Nml\FinCore\Models\BankMatchingRule createBankMatchingRule(array $data)
  * @method static array matchBankReconciliationByRules(int $reconciliationId, bool $autoClear = true, int $minConfidence = 70)
+ * @method static \Nml\FinCore\Models\PaymentRun createPaymentRun(array $data)
+ * @method static \Nml\FinCore\Models\PaymentRun dispatchPaymentRun(int $paymentRunId, ?int $userId = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
