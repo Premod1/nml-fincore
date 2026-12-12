@@ -11,13 +11,19 @@ class Tax extends Model
         'name',
         'code',
         'rate',
+        'tax_category',
+        'is_compound',
+        'compound_order',
         'account_id',
+        'reverse_charge_account_id',
         'is_active',
     ];
 
     protected $casts = [
-        'rate' => 'float',
-        'is_active' => 'boolean',
+        'rate'           => 'float',
+        'is_compound'    => 'boolean',
+        'compound_order' => 'integer',
+        'is_active'      => 'boolean',
     ];
 
     public function getTable()

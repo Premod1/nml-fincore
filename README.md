@@ -102,6 +102,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Automated revenue recognition & expense amortization (ASC 606 / IFRS 15)**: Supports straight-line, daily pro-rata, and milestone schedules with watermark tracking, prospective contract modifications, early termination settlements, and monthly waterfall forecasts.
 * **Multi-dimensional cost center & profit center accounting**: Supports Cost Centers, Profit Centers, Departments, and Projects on journal lines with mandatory segment validation rules, segment-level P&L, and Cost Center budget variance reporting.
 * **Intercompany transactions & group consolidation**: Automates reciprocal Due To / Due From entries across legal entities and generates consolidated Balance Sheets & Income Statements with currency harmonization and intercompany eliminations.
+* **Comprehensive tax engine (WHT, compound & reverse charge)**: Supports multi-tier compound taxes (tax-on-tax), Input/Output VAT, reverse charge postings, Withholding Tax (WHT) certificates, partner tax exemptions, and tax audit summaries.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1422,7 +1423,52 @@ $consolidatedBs = FinCore::getConsolidatedBalanceSheet(
 
 ---
 
-### 20. Running Tests
+### 20. Comprehensive Tax Engine (Compound Taxes, WHT, Reverse Charge & Exemptions)
+
+Handle multi-tier compound taxes (e.g., SSCL + VAT tax-on-tax), Withholding Tax (WHT) deduction at source with automatic certificates, Reverse Charge VAT/GST for imported services, partner exemption certificates, and Tax Audit Summaries.
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// 1. Multi-tier compound tax calculation (automatically checks partner exemption certificates)
+$calc = FinCore::calculateCompoundTaxes(
+    baseAmount: 100000.00,
+    taxIds: [$ssclTaxId, $compoundVatTaxId],
+    partnerableType: 'App\Models\Customer',
+    partnerableId: 77,
+    asOfDate: '2026-06-15'
+);
+// Returns: ['base_amount', 'total_tax', 'grand_total', 'is_exempt', 'lines' => [...]]
+
+// 2. Vendor payment with Withholding Tax (WHT) deducted at source + certificate generation
+$whtPayment = FinCore::postVendorPaymentWithWht([
+    'date'               => '2026-05-15',
+    'reference'          => 'PAY-V-101',
+    'wht_tax_id'         => $whtTaxId,
+    'gross_amount'       => 200000.00,
+    'payable_account_id' => $apAccountId,
+    'bank_account_id'    => $bankAccountId,
+    'partnerable_type'   => 'App\Models\Vendor',
+    'partnerable_id'     => 19,
+]);
+// Returns: ['journal_entry', 'certificate' (WithholdingTaxCertificate), 'wht_amount', 'net_paid']
+
+// 3. Reverse Charge VAT/GST posting + Tax Audit Summary Report
+FinCore::postReverseChargeEntry([
+    'date'               => '2026-05-20',
+    'tax_id'             => $reverseChargeTaxId,
+    'amount'             => 100000.00,
+    'expense_account_id' => $cloudExpenseAccountId,
+    'payable_account_id' => $apAccountId,
+]);
+
+$taxAudit = FinCore::getTaxAuditSummary('2026-05-01', '2026-05-31');
+// Returns: ['output_vat_total', 'input_vat_total', 'net_vat_payable', 'wht_total_deducted', 'wht_certificates_count', 'taxes' => [...]]
+```
+
+---
+
+### 21. Running Tests
 
 Run the package test suite using PHPUnit:
 

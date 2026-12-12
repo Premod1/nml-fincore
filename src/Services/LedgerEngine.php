@@ -1340,6 +1340,51 @@ class LedgerEngine
         );
     }
 
+    /**
+     * Register a partner tax exemption certificate.
+     */
+    public function registerTaxExemption(array $data): \Nml\FinCore\Models\TaxExemption
+    {
+        return (new TaxEngine())->registerTaxExemption($data);
+    }
+
+    /**
+     * Calculate multi-tier simple and compound (tax-on-tax) taxes respecting exemption certificates.
+     */
+    public function calculateCompoundTaxes(
+        float $baseAmount,
+        array $taxIds,
+        ?string $partnerableType = null,
+        ?int $partnerableId = null,
+        ?string $asOfDate = null
+    ): array {
+        return (new TaxEngine())->calculateCompoundTaxes($baseAmount, $taxIds, $partnerableType, $partnerableId, $asOfDate);
+    }
+
+    /**
+     * Post a vendor payment with Withholding Tax (WHT) deducted at source and issue a WHT certificate.
+     */
+    public function postVendorPaymentWithWht(array $data): array
+    {
+        return (new TaxEngine())->postVendorPaymentWithWht($data);
+    }
+
+    /**
+     * Post a Reverse Charge VAT/GST journal entry.
+     */
+    public function postReverseChargeEntry(array $data): \Nml\FinCore\Models\JournalEntry
+    {
+        return (new TaxEngine())->postReverseChargeEntry($data);
+    }
+
+    /**
+     * Generate a Tax Audit Summary Report (Output VAT, Input VAT, Net VAT Payable, WHT).
+     */
+    public function getTaxAuditSummary(string $startDate, string $endDate, ?string $sbuCode = null): array
+    {
+        return (new TaxEngine())->getTaxAuditSummary($startDate, $endDate, $sbuCode);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

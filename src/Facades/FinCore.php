@@ -55,6 +55,11 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\IntercompanyTransaction recordIntercompanyTransaction(array $data)
  * @method static array getConsolidatedIncomeStatement(array $entityCodes, string $startDate, string $endDate, string $reportingCurrency = 'LKR', array $exchangeRates = [], bool $eliminateIntercompany = true)
  * @method static array getConsolidatedBalanceSheet(array $entityCodes, string $asOfDate, string $reportingCurrency = 'LKR', array $exchangeRates = [], bool $eliminateIntercompany = true)
+ * @method static \Nml\FinCore\Models\TaxExemption registerTaxExemption(array $data)
+ * @method static array calculateCompoundTaxes(float $baseAmount, array $taxIds, ?string $partnerableType = null, ?int $partnerableId = null, ?string $asOfDate = null)
+ * @method static array postVendorPaymentWithWht(array $data)
+ * @method static \Nml\FinCore\Models\JournalEntry postReverseChargeEntry(array $data)
+ * @method static array getTaxAuditSummary(string $startDate, string $endDate, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
