@@ -91,7 +91,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Multi-SBU / branch reporting**: Tracks entries using Strategic Business Unit (SBU) codes for departmental or branch-level accounting.
 * **Fiscal period locking**: Prevents retrospective postings or modifications to closed accounting periods and years.
 * **Polymorphic transaction linking**: Links journal entries directly to external source models (Invoices, Sales, Purchases, Payments).
-* **Multi-currency support**: Supports transactions in foreign currencies with exchange rates.
+* **Multi-currency support**: Supports transactions in foreign currencies with exchange rates, IAS 21 period-end unrealized forex revaluation, and realized forex gain/loss calculation on payment settlement.
 * **Tax/VAT handling**: Enforces tax rules, inclusive/exclusive calculations, and automated tax line generation.
 * **Fixed asset management**: Fixed asset register with purchase cost, accumulated depreciation, disposal gain/loss, partial/full scrap write-off, and IAS 16 revaluation surplus tracking.
 * **Automated depreciation posting**: Automatically calculates and posts monthly depreciation across Straight-Line, Reducing Balance, Double Declining Balance (DDB), Sum-of-the-Years'-Digits (SYD), and Units of Production methods with Half-Year and Mid-Month conventions.
@@ -499,6 +499,21 @@ $reversal = FinCore::reverseForexRevaluationEntry(
     entry: $result['journal_entry'],
     reversalDate: '2026-07-01'
 );
+
+// 4. Realized Forex Gain/Loss on Payment Settlement (AR or AP)
+$fxSettlement = FinCore::settleForeignCurrencyPayment([
+    'settlement_type'    => 'receivable', // 'receivable' or 'payable'
+    'date'               => '2026-07-10',
+    'currency'           => 'USD',
+    'fc_amount'          => 1000.00,
+    'billing_rate'       => 300.00,
+    'settlement_rate'    => 315.00,
+    'control_account_id' => $arAccountId,
+    'bank_account_id'    => $bankAccountId,
+    'gain_account_id'    => $realizedFxGainAccountId,
+    'loss_account_id'    => $realizedFxLossAccountId,
+]);
+// Returns: ['journal_entry', 'billed_functional', 'settled_functional', 'realized_gain_loss', 'is_gain']
 ```
 
 ### 9. Fixed Assets & Depreciation

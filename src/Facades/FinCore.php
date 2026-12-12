@@ -69,6 +69,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\CreditDebitNote issueCreditNote(array $data)
  * @method static \Nml\FinCore\Models\CreditDebitNote issueDebitNote(array $data)
  * @method static \Nml\FinCore\Models\CreditDebitNoteAllocation allocateCreditDebitNote(int $noteId, int $targetJournalEntryLineId, float $amount, ?string $notes = null)
+ * @method static array settleForeignCurrencyPayment(array $data)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

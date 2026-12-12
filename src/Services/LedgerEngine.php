@@ -1487,6 +1487,14 @@ class LedgerEngine
         return (new CreditDebitNoteEngine())->allocateToLine($noteId, $targetJournalEntryLineId, $amount, $notes);
     }
 
+    /**
+     * Settle a foreign-currency AR/AP payment and automatically post realized FX gain or loss lines.
+     */
+    public function settleForeignCurrencyPayment(array $data): array
+    {
+        return (new RealizedForexEngine())->settleForeignCurrencyPayment($data);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
