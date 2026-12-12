@@ -17,18 +17,29 @@ class FixedAsset extends Model
         'useful_life_years',
         'depreciation_method',
         'depreciation_rate',
+        'depreciation_convention',
+        'total_estimated_units',
+        'units_used',
+        'revaluation_surplus',
         'asset_account_id',
         'accumulated_depreciation_account_id',
         'depreciation_expense_account_id',
         'status',
+        'disposed_at',
+        'disposal_proceeds',
     ];
 
     protected $casts = [
-        'purchase_date' => 'date',
-        'purchase_cost' => 'float',
-        'salvage_value' => 'float',
-        'useful_life_years' => 'integer',
-        'depreciation_rate' => 'float',
+        'purchase_date'         => 'date',
+        'disposed_at'           => 'date',
+        'purchase_cost'         => 'float',
+        'salvage_value'         => 'float',
+        'useful_life_years'     => 'integer',
+        'depreciation_rate'     => 'float',
+        'total_estimated_units' => 'float',
+        'units_used'            => 'float',
+        'revaluation_surplus'   => 'float',
+        'disposal_proceeds'     => 'float',
     ];
 
     public function getTable()

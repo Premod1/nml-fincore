@@ -94,7 +94,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Multi-currency support**: Supports transactions in foreign currencies with exchange rates.
 * **Tax/VAT handling**: Enforces tax rules, inclusive/exclusive calculations, and automated tax line generation.
 * **Fixed asset management**: Fixed asset register with purchase cost and accumulated depreciation tracking.
-* **Automated depreciation posting**: Automatically calculates and posts monthly straight-line depreciation entries.
+* **Automated depreciation posting**: Automatically calculates and posts monthly depreciation across Straight-Line, Reducing Balance, Double Declining Balance (DDB), Sum-of-the-Years'-Digits (SYD), and Units of Production methods with Half-Year and Mid-Month conventions.
 * **Budgeting & variance reporting**: Sets monthly budget targets per account and generates Budget vs. Actual variance reports.
 * **Bank reconciliation matching**: Automatically matches bank statement transactions with ledger lines and supports manual clearing.
 * **AR/AP ageing reports**: Tracks partner receivables and payables with FIFO payment allocation and ageing buckets.
@@ -530,6 +530,11 @@ $entry = FinCore::postDepreciationForAsset($asset->id, '2026-06-30');
 
 // 3. Post monthly depreciation for all active fixed assets in bulk
 $results = FinCore::postDepreciationForAllActiveAssets('2026-06-30');
+
+// 4. Multi-Method & Convention Support (DDB, SYD, Units of Production, Half-Year / Mid-Month)
+// Set `depreciation_method` to: 'straight_line', 'reducing_balance', 'double_declining_balance', 'sum_of_years_digits', or 'units_of_production'
+// Set `depreciation_convention` to: 'full_month' (default), 'half_year', or 'mid_month'
+$uopEntry = FinCore::postDepreciationForAsset($generatorAsset->id, '2026-06-30', unitsProduced: 2500);
 ```
 
 ---

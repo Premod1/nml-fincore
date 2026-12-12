@@ -852,19 +852,19 @@ class LedgerEngine
     }
 
     /**
-     * Calculate depreciation amount for a specific asset for one month.
+     * Calculate depreciation amount for a specific asset for one month (or activity units).
      */
-    public function calculateMonthlyDepreciation(\Nml\FinCore\Models\FixedAsset $asset, string $date): float
+    public function calculateMonthlyDepreciation(\Nml\FinCore\Models\FixedAsset $asset, string $date, ?float $unitsProduced = null): float
     {
-        return (new DepreciationEngine())->calculateMonthlyDepreciation($asset, $date);
+        return (new DepreciationEngine())->calculateMonthlyDepreciation($asset, $date, $unitsProduced);
     }
 
     /**
      * Calculate and post depreciation for a single asset.
      */
-    public function postDepreciationForAsset(int $assetId, string $date): ?\Nml\FinCore\Models\JournalEntry
+    public function postDepreciationForAsset(int $assetId, string $date, ?float $unitsProduced = null): ?\Nml\FinCore\Models\JournalEntry
     {
-        return (new DepreciationEngine())->postDepreciationForAsset($assetId, $date);
+        return (new DepreciationEngine())->postDepreciationForAsset($assetId, $date, $unitsProduced);
     }
 
     /**
