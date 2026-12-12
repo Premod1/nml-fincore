@@ -70,6 +70,14 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\CreditDebitNote issueDebitNote(array $data)
  * @method static \Nml\FinCore\Models\CreditDebitNoteAllocation allocateCreditDebitNote(int $noteId, int $targetJournalEntryLineId, float $amount, ?string $notes = null)
  * @method static array settleForeignCurrencyPayment(array $data)
+ * @method static \Nml\FinCore\Models\SubLedgerPeriodLock softCloseSubLedger(int $fiscalPeriodId, string $subLedger, ?int $userId = null, ?string $notes = null)
+ * @method static \Nml\FinCore\Models\SubLedgerPeriodLock hardCloseSubLedger(int $fiscalPeriodId, string $subLedger, ?int $userId = null, ?string $notes = null)
+ * @method static \Nml\FinCore\Models\SubLedgerPeriodLock reopenSubLedger(int $fiscalPeriodId, string $subLedger, string $reason, ?int $userId = null, bool $forceHardCloseReopen = false)
+ * @method static array checkBudgetAvailability(int $accountId, int $year, int $month, float $proposedAmount, ?string $sbuCode = null, ?string $justification = null, ?string $policyOverride = null)
+ * @method static \Nml\FinCore\Models\BudgetCommitment createBudgetCommitment(array $data)
+ * @method static \Nml\FinCore\Models\BudgetCommitment releaseBudgetCommitment(int $commitmentId, string $status = 'liquidated')
+ * @method static array transferBudget(int $fromAccountId, int $toAccountId, int $year, int $month, float $amount, ?string $sbuCode = null)
+ * @method static array rollForwardUnusedBudget(int $accountId, int $fromYear, int $fromMonth, int $toYear, int $toMonth, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

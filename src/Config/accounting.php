@@ -140,4 +140,12 @@ return [
          */
         'mandatory_by_account_type' => [],
     ],
+
+    /*
+     * Real-Time Budget Enforcement & Commitment Control.
+     */
+    'budget_control' => [
+        'enabled' => env('ACCOUNTING_BUDGET_CONTROL_ENABLED', false),
+        'policy'  => env('ACCOUNTING_BUDGET_CONTROL_POLICY', 'WARN'), // WARN, ALLOW_WITH_JUSTIFICATION, HARD_BLOCK
+    ],
 ];

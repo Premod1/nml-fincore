@@ -21,6 +21,7 @@ class JournalEntry extends Model
         'currency',
         'exchange_rate',
         'sbu_code',
+        'sub_ledger',
         'journalable_type',
         'journalable_id',
         'created_by',
@@ -154,7 +155,7 @@ class JournalEntry extends Model
             }
         }
 
-        // 3. Enforce Period Lock
+        // 3. Enforce Period Lock & Granular Sub-Ledger Soft/Hard Close Controls
         if (!$bypassPeriodLock && config('accounting.enforce_period_lock', true)) {
             $isPeriodClosed = FiscalPeriod::where('start_date', '<=', $this->date)
                 ->where('end_date', '>=', $this->date)
@@ -170,6 +171,8 @@ class JournalEntry extends Model
                 throw new AccountingException("Cannot post to a closed accounting period/year. Date: " . $this->date->format('Y-m-d'));
             }
         }
+
+        (new \Nml\FinCore\Services\PeriodLockEngine())->assertSubLedgerOpen($this, $bypassPeriodLock, $userId);
 
         // 4. Enforce Multi-Dimensional Segment Validation (Cost Center, Profit Center, Department, Project)
         (new \Nml\FinCore\Services\DimensionAccountingEngine())->validateEntrySegments($this);

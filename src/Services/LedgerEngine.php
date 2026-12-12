@@ -122,6 +122,7 @@ class LedgerEngine
                 'currency'         => $currency,
                 'exchange_rate'    => $exchangeRate,
                 'sbu_code'         => $data['sbu_code'] ?? null,
+                'sub_ledger'       => $data['sub_ledger'] ?? null,
                 'journalable_type' => $data['journalable_type'] ?? null,
                 'journalable_id'   => $data['journalable_id'] ?? null,
                 'created_by'       => $data['created_by'] ?? null,
@@ -1493,6 +1494,46 @@ class LedgerEngine
     public function settleForeignCurrencyPayment(array $data): array
     {
         return (new RealizedForexEngine())->settleForeignCurrencyPayment($data);
+    }
+
+    public function softCloseSubLedger(int $fiscalPeriodId, string $subLedger, ?int $userId = null, ?string $notes = null): \Nml\FinCore\Models\SubLedgerPeriodLock
+    {
+        return (new PeriodLockEngine())->softCloseSubLedger($fiscalPeriodId, $subLedger, $userId, $notes);
+    }
+
+    public function hardCloseSubLedger(int $fiscalPeriodId, string $subLedger, ?int $userId = null, ?string $notes = null): \Nml\FinCore\Models\SubLedgerPeriodLock
+    {
+        return (new PeriodLockEngine())->hardCloseSubLedger($fiscalPeriodId, $subLedger, $userId, $notes);
+    }
+
+    public function reopenSubLedger(int $fiscalPeriodId, string $subLedger, string $reason, ?int $userId = null, bool $forceHardCloseReopen = false): \Nml\FinCore\Models\SubLedgerPeriodLock
+    {
+        return (new PeriodLockEngine())->reopenSubLedger($fiscalPeriodId, $subLedger, $reason, $userId, $forceHardCloseReopen);
+    }
+
+    public function checkBudgetAvailability(int $accountId, int $year, int $month, float $proposedAmount, ?string $sbuCode = null, ?string $justification = null, ?string $policyOverride = null): array
+    {
+        return (new BudgetControlEngine())->checkBudgetAvailability($accountId, $year, $month, $proposedAmount, $sbuCode, $justification, $policyOverride);
+    }
+
+    public function createBudgetCommitment(array $data): \Nml\FinCore\Models\BudgetCommitment
+    {
+        return (new BudgetControlEngine())->createCommitment($data);
+    }
+
+    public function releaseBudgetCommitment(int $commitmentId, string $status = 'liquidated'): \Nml\FinCore\Models\BudgetCommitment
+    {
+        return (new BudgetControlEngine())->releaseCommitment($commitmentId, $status);
+    }
+
+    public function transferBudget(int $fromAccountId, int $toAccountId, int $year, int $month, float $amount, ?string $sbuCode = null): array
+    {
+        return (new BudgetControlEngine())->transferBudget($fromAccountId, $toAccountId, $year, $month, $amount, $sbuCode);
+    }
+
+    public function rollForwardUnusedBudget(int $accountId, int $fromYear, int $fromMonth, int $toYear, int $toMonth, ?string $sbuCode = null): array
+    {
+        return (new BudgetControlEngine())->rollForwardUnusedBudget($accountId, $fromYear, $fromMonth, $toYear, $toMonth, $sbuCode);
     }
 
     private function normalizeStartDate(?string $date): ?string

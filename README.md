@@ -89,13 +89,13 @@ php artisan vendor:publish --tag=fincore-config
 * **Income Statement (P&L)**: Dynamic Profit & Loss reporting based on Revenue and Expense accounts.
 * **Cash Flow statements (Indirect & Direct Method)**: Generates both Indirect Method and Direct Method Cash Flow statements with line-level `cash_flow_tag` categorization and Net Income reconciliation matrices.
 * **Multi-SBU / branch reporting**: Tracks entries using Strategic Business Unit (SBU) codes for departmental or branch-level accounting.
-* **Fiscal period locking**: Prevents retrospective postings or modifications to closed accounting periods and years.
+* **Fiscal period locking & granular sub-ledger close controls**: Prevents retrospective postings to closed fiscal periods/years and supports independent soft-close, hard-close, override auditing, and re-opening for `ar`, `ap`, `inventory`, and `gl` sub-ledgers.
 * **Polymorphic transaction linking**: Links journal entries directly to external source models (Invoices, Sales, Purchases, Payments).
 * **Multi-currency support**: Supports transactions in foreign currencies with exchange rates, IAS 21 period-end unrealized forex revaluation, and realized forex gain/loss calculation on payment settlement.
 * **Tax/VAT handling**: Enforces tax rules, inclusive/exclusive calculations, and automated tax line generation.
 * **Fixed asset management**: Fixed asset register with purchase cost, accumulated depreciation, disposal gain/loss, partial/full scrap write-off, and IAS 16 revaluation surplus tracking.
 * **Automated depreciation posting**: Automatically calculates and posts monthly depreciation across Straight-Line, Reducing Balance, Double Declining Balance (DDB), Sum-of-the-Years'-Digits (SYD), and Units of Production methods with Half-Year and Mid-Month conventions.
-* **Budgeting & variance reporting**: Sets monthly budget targets per account and generates Budget vs. Actual variance reports.
+* **Budgeting, commitment control & variance reporting**: Sets monthly budget targets, enforces `WARN` / `ALLOW_WITH_JUSTIFICATION` / `HARD_BLOCK` policies, tracks Purchase Commitments/Encumbrances, supports budget transfers & roll-forwards, and generates variance reports.
 * **Bank reconciliation matching**: Automatically matches bank statement transactions with ledger lines and supports manual clearing.
 * **AR/AP ageing reports**: Tracks partner receivables and payables with FIFO payment allocation and ageing buckets.
 * **Fiscal year closing engine**: Automatically zero-out temporary Revenue/Expense accounts and transfers Net Profit/Loss to Retained Earnings.
@@ -605,6 +605,13 @@ foreach ($report as $row) {
     $variancePercentage = $row['variance_percentage'];
     $status = $row['status']; // 'Favorable' or 'Unfavorable'
 }
+
+// Real-Time Budget Enforcement, Encumbrances/Commitments, Transfers & Roll-Forward
+$check = FinCore::checkBudgetAvailability($expenseAccountId, 2026, 6, 25000.00, policyOverride: 'HARD_BLOCK');
+$poCommitment = FinCore::createBudgetCommitment(['account_id' => $expenseAccountId, 'year' => 2026, 'month' => 6, 'amount' => 50000.00, 'description' => 'PO-101']);
+FinCore::releaseBudgetCommitment($poCommitment->id, 'liquidated');
+FinCore::transferBudget($fromAccountId, $toAccountId, 2026, 6, 20000.00);
+FinCore::rollForwardUnusedBudget($expenseAccountId, 2026, 6, 2026, 7);
 ```
 
 ---
@@ -1564,7 +1571,27 @@ $dn = FinCore::issueDebitNote([
 
 ---
 
-### 23. Running Tests
+### 23. Granular Sub-Ledger Soft Close & Hard Close Controls
+
+Independently soft-close or hard-close sub-ledgers (`ar`, `ap`, `inventory`, `gl`) per fiscal period with full audit logging of locks, overrides, and re-open events:
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// Soft-close AP while keeping AR and GL open
+FinCore::softCloseSubLedger($fiscalPeriodId, 'ap', userId: auth()->id(), notes: 'AP cutoff');
+
+// Elevated admin override for a soft-closed entry (automatically recorded in audit log)
+$entry->post(bypassPeriodLock: true, userId: auth()->id());
+
+// Hard-close AP (blocks all postings) and reopen with mandatory audit reason
+FinCore::hardCloseSubLedger($fiscalPeriodId, 'ap', userId: auth()->id());
+FinCore::reopenSubLedger($fiscalPeriodId, 'ap', reason: 'External audit adjustment', userId: auth()->id(), forceHardCloseReopen: true);
+```
+
+---
+
+### 24. Running Tests
 
 Run the package test suite using PHPUnit:
 
