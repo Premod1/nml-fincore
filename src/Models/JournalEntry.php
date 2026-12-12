@@ -171,6 +171,9 @@ class JournalEntry extends Model
             }
         }
 
+        // 4. Enforce Multi-Dimensional Segment Validation (Cost Center, Profit Center, Department, Project)
+        (new \Nml\FinCore\Services\DimensionAccountingEngine())->validateEntrySegments($this);
+
         $this->update([
             'status' => JvStatus::POSTED,
             'approved_by' => $userId ?? auth()->id() ?? $this->approved_by,

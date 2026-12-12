@@ -100,6 +100,7 @@ php artisan vendor:publish --tag=fincore-config
 * **AR/AP ageing reports**: Tracks partner receivables and payables with FIFO payment allocation and ageing buckets.
 * **Fiscal year closing engine**: Automatically zero-out temporary Revenue/Expense accounts and transfers Net Profit/Loss to Retained Earnings.
 * **Automated revenue recognition & expense amortization (ASC 606 / IFRS 15)**: Supports straight-line, daily pro-rata, and milestone schedules with watermark tracking, prospective contract modifications, early termination settlements, and monthly waterfall forecasts.
+* **Multi-dimensional cost center & profit center accounting**: Supports Cost Centers, Profit Centers, Departments, and Projects on journal lines with mandatory segment validation rules, segment-level P&L, and Cost Center budget variance reporting.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1273,7 +1274,107 @@ class SubscriptionBillingController extends Controller
 
 ---
 
-### 18. Running Tests
+### 18. Multi-Dimensional Cost Center & Profit Center Accounting
+
+Tag individual journal entry lines with **Cost Centers**, **Profit Centers**, **Departments**, and **Projects** beyond branch-level SBU codes to get granular divisional profitability, project P&L, and Cost Center budget variance reports.
+
+#### Configuration & Mandatory Segment Validation
+Enable global classification-based validation in `config/accounting.php` (or enforce per-account rules via `$account->required_dimensions`):
+
+```php
+// config/accounting.php
+'dimensions' => [
+    'enforce_mandatory_segments'   => env('ACCOUNTING_ENFORCE_MANDATORY_SEGMENTS', true),
+    'validate_registered_segments' => env('ACCOUNTING_VALIDATE_REGISTERED_SEGMENTS', true),
+    'mandatory_by_account_type'    => [
+        'expense' => ['cost_center', 'department'],
+        'revenue' => ['profit_center'],
+    ],
+],
+```
+
+#### Registering Segments & Tagging Journal Entry Lines
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// 1. Register master segments
+FinCore::createSegment(['dimension' => 'profit_center', 'code' => 'PC-SAAS', 'name' => 'SaaS Division']);
+FinCore::createSegment(['dimension' => 'cost_center', 'code' => 'CC-ENG', 'name' => 'Engineering']);
+FinCore::createSegment(['dimension' => 'department', 'code' => 'DEPT-TECH', 'name' => 'Technology']);
+FinCore::createSegment(['dimension' => 'project', 'code' => 'PRJ-ALPHA', 'name' => 'Project Alpha']);
+
+// 2. Post a multi-dimensional journal entry
+$entry = FinCore::createJournalEntry([
+    'date'        => '2026-05-15',
+    'reference'   => 'BILL-201',
+    'description' => 'Cloud infrastructure bill for Project Alpha',
+    'lines'       => [
+        [
+            'account_id'         => 25, // Cloud Hosting Expense
+            'type'               => 'debit',
+            'amount'             => 80000.00,
+            'cost_center_code'   => 'CC-ENG',
+            'profit_center_code' => 'PC-SAAS',
+            'department_code'    => 'DEPT-TECH',
+            'project_code'       => 'PRJ-ALPHA',
+        ],
+        [
+            'account_id' => 2, // Bank Account
+            'type'       => 'credit',
+            'amount'     => 80000.00,
+        ],
+    ],
+]);
+$entry->post(); // Automatically validates mandatory & registered segments
+```
+
+#### Segment-Level Income Statement (P&L) & Divisional Breakdown
+```php
+// 1. P&L filtered by Profit Center + Project
+$projectPnl = FinCore::getSegmentIncomeStatement(
+    startDate: '2026-05-01',
+    endDate: '2026-05-31',
+    segments: [
+        'profit_center' => 'PC-SAAS',
+        'project'       => 'PRJ-ALPHA',
+    ]
+);
+// Returns: ['period' => ..., 'revenue' => ['accounts' => [...], 'total' => 300000.0], 'expenses' => [...], 'net_income' => 220000.0]
+
+// 2. Compare all Profit Centers side-by-side in one call
+$breakdown = FinCore::getSegmentBreakdownReport(
+    dimension: 'profit_center',
+    startDate: '2026-05-01',
+    endDate: '2026-05-31'
+);
+// Returns: ['dimension' => 'profit_center', 'segments' => ['PC-SAAS' => [...], 'PC-RETAIL' => [...]], 'totals' => [...]]
+```
+
+#### Cost Center Budget vs. Actual Variance Reporting
+```php
+// Set monthly Cost Center budget
+FinCore::setSegmentBudget(
+    accountId: 25,
+    dimension: 'cost_center',
+    segmentCode: 'CC-ENG',
+    year: 2026,
+    month: 6,
+    amount: 100000.00
+);
+
+// Generate Cost Center variance report for June 2026
+$variance = FinCore::getCostCenterVarianceReport(
+    year: 2026,
+    month: 6,
+    segmentCode: 'CC-ENG',      // Optional: null returns all cost centers
+    dimension: 'cost_center'
+);
+// Each row contains: segment_code, account_code, account_name, budget_amount, actual_amount, variance, variance_percentage, status ('Favorable'|'Unfavorable')
+```
+
+---
+
+### 19. Running Tests
 
 Run the package test suite using PHPUnit:
 

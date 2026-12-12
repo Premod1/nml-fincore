@@ -20,6 +20,10 @@ class JournalEntryLine extends Model
         'due_date',
         'partnerable_type',
         'partnerable_id',
+        'cost_center_code',
+        'profit_center_code',
+        'department_code',
+        'project_code',
     ];
 
     protected $casts = [

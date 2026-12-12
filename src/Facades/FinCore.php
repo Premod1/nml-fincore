@@ -46,6 +46,11 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\RecognitionSchedule modifyRecognitionSchedule(\Nml\FinCore\Models\RecognitionSchedule|int $schedule, array $changes, ?string $effectiveDate = null)
  * @method static array terminateRecognitionSchedule(\Nml\FinCore\Models\RecognitionSchedule|int $schedule, string $terminationDate, string $reason, bool $accelerateRemaining = false, ?int $refundAccountId = null, ?int $userId = null)
  * @method static array getRecognitionWaterfall(string $startDate, string $endDate, ?string $type = null, ?string $sbuCode = null)
+ * @method static \Nml\FinCore\Models\AccountingSegment createSegment(array $data)
+ * @method static array getSegmentIncomeStatement(string $startDate, string $endDate, array $segments = [], ?string $sbuCode = null)
+ * @method static array getSegmentBreakdownReport(string $dimension, string $startDate, string $endDate, ?string $sbuCode = null)
+ * @method static \Nml\FinCore\Models\SegmentBudget setSegmentBudget(int $accountId, string $dimension, string $segmentCode, int $year, int $month, float $amount, ?string $sbuCode = null)
+ * @method static array getCostCenterVarianceReport(int $year, int $month, ?string $segmentCode = null, string $dimension = 'cost_center', ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

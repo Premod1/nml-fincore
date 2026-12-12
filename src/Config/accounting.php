@@ -118,4 +118,26 @@ return [
             ],
         ],
     ],
+
+    /*
+     * Multi-Dimensional Cost Center, Profit Center, Department & Project Accounting.
+     */
+    'dimensions' => [
+        /*
+         * When true, enforces mandatory segment tagging defined in mandatory_by_account_type.
+         * Per-account `required_dimensions` are always enforced when set on an Account record.
+         */
+        'enforce_mandatory_segments' => env('ACCOUNTING_ENFORCE_MANDATORY_SEGMENTS', false),
+
+        /*
+         * When true, verifies that any tagged segment code exists and is active in accounting_segments.
+         */
+        'validate_registered_segments' => env('ACCOUNTING_VALIDATE_REGISTERED_SEGMENTS', false),
+
+        /*
+         * Default mandatory dimensions per AccountType ('asset', 'liability', 'equity', 'revenue', 'expense').
+         * Example: 'expense' => ['cost_center', 'department'], 'revenue' => ['profit_center']
+         */
+        'mandatory_by_account_type' => [],
+    ],
 ];

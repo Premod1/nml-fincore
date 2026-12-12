@@ -18,11 +18,13 @@ class Account extends Model
         'parent_id',
         'currency',
         'is_active',
+        'required_dimensions',
     ];
 
     protected $casts = [
         'type' => AccountType::class,
         'is_active' => 'boolean',
+        'required_dimensions' => 'array',
     ];
 
     public function getTable()

@@ -172,28 +172,36 @@ class LedgerEngine
 
                             // Push base line
                             $processedLines[] = [
-                                'account_id'       => $line['account_id'],
-                                'type'             => $line['type'],
-                                'amount'           => $amount,
-                                'fc_amount'        => $fcAmount,
-                                'tax_id'           => $taxId,
-                                'description'      => $line['description'] ?? null,
-                                'due_date'         => $line['due_date'] ?? null,
-                                'partnerable_type' => $line['partnerable_type'] ?? null,
-                                'partnerable_id'   => $line['partnerable_id'] ?? null,
+                                'account_id'         => $line['account_id'],
+                                'type'               => $line['type'],
+                                'amount'             => $amount,
+                                'fc_amount'          => $fcAmount,
+                                'tax_id'             => $taxId,
+                                'description'        => $line['description'] ?? null,
+                                'due_date'           => $line['due_date'] ?? null,
+                                'partnerable_type'   => $line['partnerable_type'] ?? null,
+                                'partnerable_id'     => $line['partnerable_id'] ?? null,
+                                'cost_center_code'   => $line['cost_center_code'] ?? null,
+                                'profit_center_code' => $line['profit_center_code'] ?? null,
+                                'department_code'    => $line['department_code'] ?? null,
+                                'project_code'       => $line['project_code'] ?? null,
                             ];
 
                             // Push automatic tax line
                             $processedLines[] = [
-                                'account_id'       => $tax->account_id,
-                                'type'             => $line['type'],
-                                'amount'           => $taxAmount,
-                                'fc_amount'        => $fcTaxAmount,
-                                'tax_id'           => $taxId,
-                                'description'      => "Tax (" . $tax->name . ") calculated for " . ($line['description'] ?? 'base transaction'),
-                                'due_date'         => $line['due_date'] ?? null,
-                                'partnerable_type' => $line['partnerable_type'] ?? null,
-                                'partnerable_id'   => $line['partnerable_id'] ?? null,
+                                'account_id'         => $tax->account_id,
+                                'type'               => $line['type'],
+                                'amount'             => $taxAmount,
+                                'fc_amount'          => $fcTaxAmount,
+                                'tax_id'             => $taxId,
+                                'description'        => "Tax (" . $tax->name . ") calculated for " . ($line['description'] ?? 'base transaction'),
+                                'due_date'           => $line['due_date'] ?? null,
+                                'partnerable_type'   => $line['partnerable_type'] ?? null,
+                                'partnerable_id'     => $line['partnerable_id'] ?? null,
+                                'cost_center_code'   => $line['cost_center_code'] ?? null,
+                                'profit_center_code' => $line['profit_center_code'] ?? null,
+                                'department_code'    => $line['department_code'] ?? null,
+                                'project_code'       => $line['project_code'] ?? null,
                             ];
 
                             continue;
@@ -202,15 +210,19 @@ class LedgerEngine
 
                     // Push standard line
                     $processedLines[] = [
-                        'account_id'       => $line['account_id'],
-                        'type'             => $line['type'],
-                        'amount'           => $amount,
-                        'fc_amount'        => $fcAmount,
-                        'tax_id'           => null,
-                        'description'      => $line['description'] ?? null,
-                        'due_date'         => $line['due_date'] ?? null,
-                        'partnerable_type' => $line['partnerable_type'] ?? null,
-                        'partnerable_id'   => $line['partnerable_id'] ?? null,
+                        'account_id'         => $line['account_id'],
+                        'type'               => $line['type'],
+                        'amount'             => $amount,
+                        'fc_amount'          => $fcAmount,
+                        'tax_id'             => null,
+                        'description'        => $line['description'] ?? null,
+                        'due_date'           => $line['due_date'] ?? null,
+                        'partnerable_type'   => $line['partnerable_type'] ?? null,
+                        'partnerable_id'     => $line['partnerable_id'] ?? null,
+                        'cost_center_code'   => $line['cost_center_code'] ?? null,
+                        'profit_center_code' => $line['profit_center_code'] ?? null,
+                        'department_code'    => $line['department_code'] ?? null,
+                        'project_code'       => $line['project_code'] ?? null,
                     ];
                 }
             }
@@ -1210,6 +1222,66 @@ class LedgerEngine
         ?string $sbuCode = null
     ): array {
         return (new RevenueRecognitionEngine())->getRecognitionWaterfall($startDate, $endDate, $type, $sbuCode);
+    }
+
+    /**
+     * Register a Cost Center, Profit Center, Department, or Project segment.
+     */
+    public function createSegment(array $data): \Nml\FinCore\Models\AccountingSegment
+    {
+        return (new DimensionAccountingEngine())->createSegment($data);
+    }
+
+    /**
+     * Generate a Segment-Level Income Statement (P&L) filtered by Cost Center, Profit Center, Department, or Project.
+     */
+    public function getSegmentIncomeStatement(
+        string $startDate,
+        string $endDate,
+        array $segments = [],
+        ?string $sbuCode = null
+    ): array {
+        return (new DimensionAccountingEngine())->getSegmentIncomeStatement($startDate, $endDate, $segments, $sbuCode);
+    }
+
+    /**
+     * Generate a breakdown P&L summary across all values of a given segment dimension.
+     */
+    public function getSegmentBreakdownReport(
+        string $dimension,
+        string $startDate,
+        string $endDate,
+        ?string $sbuCode = null
+    ): array {
+        return (new DimensionAccountingEngine())->getSegmentBreakdownReport($dimension, $startDate, $endDate, $sbuCode);
+    }
+
+    /**
+     * Set or update a monthly budget target for a specific account and segment (e.g., Cost Center).
+     */
+    public function setSegmentBudget(
+        int $accountId,
+        string $dimension,
+        string $segmentCode,
+        int $year,
+        int $month,
+        float $amount,
+        ?string $sbuCode = null
+    ): \Nml\FinCore\Models\SegmentBudget {
+        return (new DimensionAccountingEngine())->setSegmentBudget($accountId, $dimension, $segmentCode, $year, $month, $amount, $sbuCode);
+    }
+
+    /**
+     * Generate a Cost Center (or any dimension) Budget vs. Actual variance report.
+     */
+    public function getCostCenterVarianceReport(
+        int $year,
+        int $month,
+        ?string $segmentCode = null,
+        string $dimension = 'cost_center',
+        ?string $sbuCode = null
+    ): array {
+        return (new DimensionAccountingEngine())->getCostCenterVarianceReport($year, $month, $segmentCode, $dimension, $sbuCode);
     }
 
     private function normalizeStartDate(?string $date): ?string
