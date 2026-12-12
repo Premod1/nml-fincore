@@ -1,5 +1,11 @@
 # NML FinCore
 
+[![Tests](https://github.com/Premod1/nml-fincore/actions/workflows/tests.yml/badge.svg)](https://github.com/Premod1/nml-fincore/actions/workflows/tests.yml)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/nml/fincore.svg?style=flat-square)](https://packagist.org/packages/nml/fincore)
+[![Total Downloads](https://img.shields.io/packagist/dt/nml/fincore.svg?style=flat-square)](https://packagist.org/packages/nml/fincore)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
+[![PHP Version](https://img.shields.io/badge/PHP-%5E8.1-777BB4.svg?style=flat-square)](https://www.php.net/)
+
 NML FinCore is a robust, decoupled double-entry accounting engine designed for Laravel applications. It enables real-time ledger generation, polymorphic linking to transactional models, multi-SBU reporting, and strict period locks.
 
 ---
