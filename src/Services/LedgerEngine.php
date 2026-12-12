@@ -1659,6 +1659,11 @@ class LedgerEngine
         return (new ComplianceExportEngine())->exportExcelWorkbook($startDate, $endDate, $sbuCode);
     }
 
+    public function runSubLedgerReconciliationAudit(string $asOfDate): array
+    {
+        return (new SubLedgerReconciliationAuditEngine())->runAudit($asOfDate);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

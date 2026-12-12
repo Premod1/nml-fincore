@@ -112,6 +112,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Comparative financial statements (YoY / QoQ)**: Generates multi-period comparative Balance Sheets and Income Statements with absolute and percentage trend variance columns.
 * **Parameterized journal entry templates**: Reusable memorized templates with safe formula-driven line calculations (e.g., `base_salary * 8%`) and one-click API or Artisan instantiation.
 * **OECD SAF-T, XBRL & Excel compliance exports**: Exports standardized OECD SAF-T XML audit files, IFRS XBRL financial statements, and multi-tab Excel workbooks with live formulas.
+* **Sub-ledger to GL reconciliation audit engine**: Automatically cross-verifies AR, AP, and Fixed Asset sub-ledgers against GL control accounts and flags untagged outlier transactions.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1762,7 +1763,18 @@ $excelXml = FinCore::exportExcelWorkbook('2026-01-01', '2026-12-31'); // Multi-t
 
 ---
 
-### 31. Running Tests
+### 31. Sub-Ledger to General Ledger Automated Reconciliation Audit
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$audit = FinCore::runSubLedgerReconciliationAudit(asOfDate: '2026-06-30');
+// Returns: ['is_healthy', 'accounts_receivable' => ['gl_control_balance', 'sub_ledger_balance', 'discrepancy', 'outliers'], 'accounts_payable' => [...], 'fixed_assets' => [...]]
+```
+
+---
+
+### 32. Running Tests
 
 Run the package test suite using PHPUnit:
 

@@ -99,6 +99,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static string exportSaftXml(string $startDate, string $endDate, array $companyInfo = [], ?string $sbuCode = null)
  * @method static string exportXbrl(string $startDate, string $endDate, string $entityIdentifier = 'NML-FINCORE', ?string $sbuCode = null)
  * @method static string exportExcelWorkbook(string $startDate, string $endDate, ?string $sbuCode = null)
+ * @method static array runSubLedgerReconciliationAudit(string $asOfDate)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
