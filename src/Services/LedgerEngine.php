@@ -1608,6 +1608,16 @@ class LedgerEngine
         return (new FiscalYearClosingEngine())->generateClosingAndOpeningVouchers($fiscalYearId, $retainedEarningsAccountId, $userId, $postOpeningVoucher);
     }
 
+    public function getAccountTree(?string $asOfDate = null, ?string $startDate = null, ?string $sbuCode = null, ?string $type = null): array
+    {
+        return (new ChartOfAccountsTreeEngine())->getAccountTree($asOfDate, $startDate, $sbuCode, $type);
+    }
+
+    public function reparentAccount(int $accountId, ?int $newParentId): \Nml\FinCore\Models\Account
+    {
+        return (new ChartOfAccountsTreeEngine())->reparentAccount($accountId, $newParentId);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

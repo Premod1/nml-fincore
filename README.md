@@ -171,6 +171,10 @@ $bankAccount = Account::create([
     'subtype' => 'current_asset',
     'parent_id' => $assetsParent->id, // Linked to the parent account
 ]);
+
+// Fetch full nested COA tree with rollup balances & depth, or safely re-parent accounts:
+$coaTree = FinCore::getAccountTree(asOfDate: '2026-06-30', type: 'asset');
+FinCore::reparentAccount($bankAccount->id, $newParentAssetId); // Blocks circular refs & cross-type moves
 ```
 
 ---

@@ -90,6 +90,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static array getFinancialRatios(string $startDate, string $endDate, ?string $sbuCode = null)
  * @method static array getFinancialRatioTrends(array $periods, ?string $sbuCode = null)
  * @method static array generateYearEndClosingAndOpeningVouchers(int $fiscalYearId, int $retainedEarningsAccountId, ?int $userId = null, bool $postOpeningVoucher = false)
+ * @method static array getAccountTree(?string $asOfDate = null, ?string $startDate = null, ?string $sbuCode = null, ?string $type = null)
+ * @method static \Nml\FinCore\Models\Account reparentAccount(int $accountId, ?int $newParentId)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
