@@ -191,6 +191,20 @@ class JournalEntry extends Model
             'previous_hash'  => $seal['previous_hash'],
             'entry_hash'     => $seal['entry_hash'],
         ]);
+
+        // Dispatch real-time domain event & webhooks
+        (new \Nml\FinCore\Services\WebhookDispatcherEngine())->dispatchEvent(
+            'JournalEntryPosted',
+            [
+                'entry_id'     => $this->id,
+                'entry_number' => $this->entry_number,
+                'date'         => $this->date->toDateString(),
+                'amount'       => $this->getDebitSum(),
+                'currency'     => $this->currency,
+                'sbu_code'     => $this->sbu_code,
+            ],
+            new \Nml\FinCore\Events\JournalEntryPosted($this)
+        );
     }
 
     /**

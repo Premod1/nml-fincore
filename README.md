@@ -116,6 +116,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Vendor 1099 & tax form reporting**: Tracks vendor tax classifications (`1099-NEC`, `1099-MISC`, W-9 status), aggregates annual payments above statutory thresholds, and exports 1099 electronic filing schedules.
 * **Cryptographic SHA-256 hash chaining**: Seals every posted journal entry onto an immutable cryptographic hash chain to detect silent database row tampering or deletions via `php artisan fincore:verify-ledger-integrity`.
 * **Petty cash imprest fund management**: Manages custodian floats, disbursement vouchers with receipt references, and automated bank replenishment when balances dip below threshold.
+* **Real-time accounting webhooks & domain events**: Dispatches native Laravel domain events (`JournalEntryPosted`, `FiscalPeriodClosed`, `BankReconciled`, `BudgetExceeded`, `ForexRevalued`) and HMAC-SHA256 signed HTTP webhooks with retry queues and delivery monitoring.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1843,7 +1844,30 @@ $result = FinCore::recordPettyCashVoucher($fund->id, [
 
 ---
 
-### 35. Running Tests
+### 35. Real-Time Accounting Webhooks & Domain Events
+
+Subscribe to native Laravel domain events (`JournalEntryPosted`, `FiscalPeriodClosed`, `BankReconciled`, `BudgetExceeded`, `ForexRevalued`) or push HMAC-SHA256 signed webhooks (`X-FinCore-Signature`) to external ERP microservices:
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// Register a webhook endpoint
+FinCore::registerWebhook([
+    'name'        => 'ERP Billing Sync',
+    'url'         => 'https://erp.example.com/webhooks/accounting',
+    'secret'      => env('FINCORE_WEBHOOK_SECRET'),
+    'events'      => ['JournalEntryPosted', 'FiscalPeriodClosed', 'BudgetExceeded'],
+    'max_retries' => 3,
+]);
+
+// Retry failed webhook deliveries (e.g. via scheduled job) & monitor delivery health
+$retry = FinCore::retryFailedWebhooks();
+$stats = FinCore::getWebhookDeliveryStats(); // ['total', 'delivered', 'failed', 'pending']
+```
+
+---
+
+### 36. Running Tests
 
 Run the package test suite using PHPUnit:
 

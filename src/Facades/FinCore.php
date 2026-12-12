@@ -107,6 +107,10 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\PettyCashFund createPettyCashFund(array $data, bool $postInitialFunding = true)
  * @method static array recordPettyCashVoucher(int $fundId, array $data, bool $autoReplenish = false)
  * @method static \Nml\FinCore\Models\JournalEntry|null replenishPettyCashFund(int $fundId, ?string $date = null)
+ * @method static \Nml\FinCore\Models\WebhookEndpoint registerWebhook(array $data)
+ * @method static array dispatchAccountingEvent(string $eventName, array $payload, ?object $laravelEvent = null)
+ * @method static array retryFailedWebhooks()
+ * @method static array getWebhookDeliveryStats()
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

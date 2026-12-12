@@ -1699,6 +1699,26 @@ class LedgerEngine
         return (new PettyCashEngine())->replenishFund($fundId, $date);
     }
 
+    public function registerWebhook(array $data): \Nml\FinCore\Models\WebhookEndpoint
+    {
+        return (new WebhookDispatcherEngine())->registerWebhook($data);
+    }
+
+    public function dispatchAccountingEvent(string $eventName, array $payload, ?object $laravelEvent = null): array
+    {
+        return (new WebhookDispatcherEngine())->dispatchEvent($eventName, $payload, $laravelEvent);
+    }
+
+    public function retryFailedWebhooks(): array
+    {
+        return (new WebhookDispatcherEngine())->retryFailedDeliveries();
+    }
+
+    public function getWebhookDeliveryStats(): array
+    {
+        return (new WebhookDispatcherEngine())->getDeliveryStats();
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
