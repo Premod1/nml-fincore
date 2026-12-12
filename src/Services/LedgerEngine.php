@@ -1385,6 +1385,26 @@ class LedgerEngine
         return (new TaxEngine())->getTaxAuditSummary($startDate, $endDate, $sbuCode);
     }
 
+    /**
+     * Parse raw electronic bank statements (OFX, QIF, MT940, CAMT.053) into normalized transaction arrays.
+     */
+    public function parseBankStatement(string $content, string $format): array
+    {
+        return (new BankStatementImportEngine())->parseStatement($content, $format);
+    }
+
+    /**
+     * Import and stage electronic bank statement lines with duplicate detection for reconciliation.
+     */
+    public function importBankStatement(
+        int $accountId,
+        string $content,
+        string $format,
+        ?int $reconciliationId = null
+    ): array {
+        return (new BankStatementImportEngine())->importBankStatement($accountId, $content, $format, $reconciliationId);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

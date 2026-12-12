@@ -60,6 +60,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static array postVendorPaymentWithWht(array $data)
  * @method static \Nml\FinCore\Models\JournalEntry postReverseChargeEntry(array $data)
  * @method static array getTaxAuditSummary(string $startDate, string $endDate, ?string $sbuCode = null)
+ * @method static array parseBankStatement(string $content, string $format)
+ * @method static array importBankStatement(int $accountId, string $content, string $format, ?int $reconciliationId = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

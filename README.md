@@ -103,6 +103,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Multi-dimensional cost center & profit center accounting**: Supports Cost Centers, Profit Centers, Departments, and Projects on journal lines with mandatory segment validation rules, segment-level P&L, and Cost Center budget variance reporting.
 * **Intercompany transactions & group consolidation**: Automates reciprocal Due To / Due From entries across legal entities and generates consolidated Balance Sheets & Income Statements with currency harmonization and intercompany eliminations.
 * **Comprehensive tax engine (WHT, compound & reverse charge)**: Supports multi-tier compound taxes (tax-on-tax), Input/Output VAT, reverse charge postings, Withholding Tax (WHT) certificates, partner tax exemptions, and tax audit summaries.
+* **Automated bank statement import & parser**: Ingests OFX, QIF, SWIFT MT940, and ISO 20022 CAMT.053 bank statements with SHA-256 duplicate detection and automatic staging for reconciliation.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1468,7 +1469,35 @@ $taxAudit = FinCore::getTaxAuditSummary('2026-05-01', '2026-05-31');
 
 ---
 
-### 21. Running Tests
+### 21. Automated Bank Statement Import & Parser (OFX, QIF, MT940, CAMT.053)
+
+Ingest electronic bank statements directly from uploaded files in your ERP, automatically deduplicate transactions via SHA-256 hashes, and stage unmatched `BankStatementLine` rows for reconciliation:
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// Supported formats: 'ofx', 'qif', 'mt940', 'camt053'
+$content = file_get_contents($request->file('statement')->getRealPath());
+
+$result = FinCore::importBankStatement(
+    accountId: $bankAccountId,
+    content: $content,
+    format: 'camt053',
+    reconciliationId: $reconciliation->id // Optional
+);
+
+// Returns:
+// [
+//     'imported_count'  => 42,
+//     'duplicate_count' => 3,
+//     'lines'           => [BankStatementLine, ...],
+//     'duplicates'      => [...]
+// ]
+```
+
+---
+
+### 22. Running Tests
 
 Run the package test suite using PHPUnit:
 
