@@ -1459,6 +1459,34 @@ class LedgerEngine
         return (new DirectCashFlowEngine())->getDirectCashFlowStatement($startDate, $endDate, $sbuCode);
     }
 
+    /**
+     * Issue a Customer Credit Note (sales return or price adjustment).
+     */
+    public function issueCreditNote(array $data): \Nml\FinCore\Models\CreditDebitNote
+    {
+        return (new CreditDebitNoteEngine())->issueCreditNote($data);
+    }
+
+    /**
+     * Issue a Vendor Debit Note (purchase return or vendor allowance).
+     */
+    public function issueDebitNote(array $data): \Nml\FinCore\Models\CreditDebitNote
+    {
+        return (new CreditDebitNoteEngine())->issueDebitNote($data);
+    }
+
+    /**
+     * Allocate a Credit or Debit Note against a specific posted invoice/bill JournalEntryLine.
+     */
+    public function allocateCreditDebitNote(
+        int $noteId,
+        int $targetJournalEntryLineId,
+        float $amount,
+        ?string $notes = null
+    ): \Nml\FinCore\Models\CreditDebitNoteAllocation {
+        return (new CreditDebitNoteEngine())->allocateToLine($noteId, $targetJournalEntryLineId, $amount, $notes);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

@@ -104,6 +104,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Intercompany transactions & group consolidation**: Automates reciprocal Due To / Due From entries across legal entities and generates consolidated Balance Sheets & Income Statements with currency harmonization and intercompany eliminations.
 * **Comprehensive tax engine (WHT, compound & reverse charge)**: Supports multi-tier compound taxes (tax-on-tax), Input/Output VAT, reverse charge postings, Withholding Tax (WHT) certificates, partner tax exemptions, and tax audit summaries.
 * **Automated bank statement import & parser**: Ingests OFX, QIF, SWIFT MT940, and ISO 20022 CAMT.053 bank statements with SHA-256 duplicate detection and automatic staging for reconciliation.
+* **Customer & vendor credit/debit notes**: Issues Credit Memos (sales returns) and Vendor Debit Memos (purchase returns) with line-level invoice allocation and over-allocation protection.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1515,7 +1516,40 @@ $result = FinCore::importBankStatement(
 
 ---
 
-### 22. Running Tests
+### 22. Customer Credit Notes & Vendor Debit Notes (Line-Level Matching)
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// Issue Customer Credit Note (Dr Sales Returns, Cr AR)
+$cn = FinCore::issueCreditNote([
+    'date'               => '2026-06-05',
+    'partnerable_type'   => 'App\Models\Customer',
+    'partnerable_id'     => 10,
+    'control_account_id' => $arAccountId,
+    'counter_account_id' => $salesReturnsAccountId,
+    'amount'             => 15000.00,
+    'reason'             => 'Damaged items returned',
+]);
+
+// Allocate against a specific posted invoice AR line
+FinCore::allocateCreditDebitNote($cn->id, $invoiceArLineId, 15000.00, 'Matched against INV-2026-01');
+
+// Issue Vendor Debit Note (Dr AP, Cr Purchase Returns) with inline allocation
+$dn = FinCore::issueDebitNote([
+    'date'               => '2026-06-06',
+    'partnerable_type'   => 'App\Models\Vendor',
+    'partnerable_id'     => 22,
+    'control_account_id' => $apAccountId,
+    'counter_account_id' => $purchaseReturnsAccountId,
+    'amount'             => 20000.00,
+    'allocations'        => [['target_journal_entry_line_id' => $billApLineId, 'amount' => 20000.00]],
+]);
+```
+
+---
+
+### 23. Running Tests
 
 Run the package test suite using PHPUnit:
 
