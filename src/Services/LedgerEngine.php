@@ -1684,6 +1684,21 @@ class LedgerEngine
         return (new LedgerIntegrityEngine())->verifyLedgerIntegrity();
     }
 
+    public function createPettyCashFund(array $data, bool $postInitialFunding = true): \Nml\FinCore\Models\PettyCashFund
+    {
+        return (new PettyCashEngine())->createFund($data, $postInitialFunding);
+    }
+
+    public function recordPettyCashVoucher(int $fundId, array $data, bool $autoReplenish = false): array
+    {
+        return (new PettyCashEngine())->recordVoucher($fundId, $data, $autoReplenish);
+    }
+
+    public function replenishPettyCashFund(int $fundId, ?string $date = null): ?\Nml\FinCore\Models\JournalEntry
+    {
+        return (new PettyCashEngine())->replenishFund($fundId, $date);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

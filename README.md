@@ -115,6 +115,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Sub-ledger to GL reconciliation audit engine**: Automatically cross-verifies AR, AP, and Fixed Asset sub-ledgers against GL control accounts and flags untagged outlier transactions.
 * **Vendor 1099 & tax form reporting**: Tracks vendor tax classifications (`1099-NEC`, `1099-MISC`, W-9 status), aggregates annual payments above statutory thresholds, and exports 1099 electronic filing schedules.
 * **Cryptographic SHA-256 hash chaining**: Seals every posted journal entry onto an immutable cryptographic hash chain to detect silent database row tampering or deletions via `php artisan fincore:verify-ledger-integrity`.
+* **Petty cash imprest fund management**: Manages custodian floats, disbursement vouchers with receipt references, and automated bank replenishment when balances dip below threshold.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1815,7 +1816,34 @@ php artisan fincore:verify-ledger-integrity
 
 ---
 
-### 34. Running Tests
+### 34. Petty Cash Imprest Fund Management
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$fund = FinCore::createPettyCashFund([
+    'code'                    => 'PCF-CMB',
+    'name'                    => 'Colombo Office Imprest',
+    'petty_cash_account_id'   => $pettyCashAccountId,
+    'funding_bank_account_id' => $bankAccountId,
+    'custodian_name'          => 'Nimal Perera',
+    'float_limit'             => 25000.00,
+    'replenishment_threshold' => 5000.00,
+]);
+
+// Disburse with receipt reference; auto-replenishes from bank when balance dips below threshold
+$result = FinCore::recordPettyCashVoucher($fund->id, [
+    'date'               => '2026-06-10',
+    'expense_account_id' => $officeSuppliesAccountId,
+    'amount'             => 6000.00,
+    'payee'              => 'Courier Express',
+    'receipt_reference'  => 'RCPT-902',
+], autoReplenish: true);
+```
+
+---
+
+### 35. Running Tests
 
 Run the package test suite using PHPUnit:
 

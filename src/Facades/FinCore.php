@@ -104,6 +104,9 @@ use Illuminate\Support\Facades\Facade;
  * @method static array generate1099Report(int $taxYear, ?string $classification = null)
  * @method static string export1099ElectronicFile(int $taxYear, ?string $classification = null)
  * @method static array verifyLedgerIntegrity()
+ * @method static \Nml\FinCore\Models\PettyCashFund createPettyCashFund(array $data, bool $postInitialFunding = true)
+ * @method static array recordPettyCashVoucher(int $fundId, array $data, bool $autoReplenish = false)
+ * @method static \Nml\FinCore\Models\JournalEntry|null replenishPettyCashFund(int $fundId, ?string $date = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
