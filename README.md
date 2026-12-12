@@ -93,7 +93,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Polymorphic transaction linking**: Links journal entries directly to external source models (Invoices, Sales, Purchases, Payments).
 * **Multi-currency support**: Supports transactions in foreign currencies with exchange rates.
 * **Tax/VAT handling**: Enforces tax rules, inclusive/exclusive calculations, and automated tax line generation.
-* **Fixed asset management**: Fixed asset register with purchase cost and accumulated depreciation tracking.
+* **Fixed asset management**: Fixed asset register with purchase cost, accumulated depreciation, disposal gain/loss, partial/full scrap write-off, and IAS 16 revaluation surplus tracking.
 * **Automated depreciation posting**: Automatically calculates and posts monthly depreciation across Straight-Line, Reducing Balance, Double Declining Balance (DDB), Sum-of-the-Years'-Digits (SYD), and Units of Production methods with Half-Year and Mid-Month conventions.
 * **Budgeting & variance reporting**: Sets monthly budget targets per account and generates Budget vs. Actual variance reports.
 * **Bank reconciliation matching**: Automatically matches bank statement transactions with ledger lines and supports manual clearing.
@@ -535,6 +535,11 @@ $results = FinCore::postDepreciationForAllActiveAssets('2026-06-30');
 // Set `depreciation_method` to: 'straight_line', 'reducing_balance', 'double_declining_balance', 'sum_of_years_digits', or 'units_of_production'
 // Set `depreciation_convention` to: 'full_month' (default), 'half_year', or 'mid_month'
 $uopEntry = FinCore::postDepreciationForAsset($generatorAsset->id, '2026-06-30', unitsProduced: 2500);
+
+// 5. Fixed Asset Lifecycle: Disposal, Write-Off / Impairment, and IAS 16 Revaluation
+$disposal = FinCore::disposeFixedAsset($asset->id, '2026-07-15', proceeds: 130000.00, proceedsAccountId: $bankId, gainLossAccountId: $gainLossId);
+$impairment = FinCore::writeOffFixedAsset($asset->id, '2026-08-01', lossAccountId: $impairmentLossId, writeOffAmount: 25000.00, reason: 'Partial impairment');
+$reval = FinCore::revalueFixedAsset($building->id, '2026-12-31', fairValue: 650000.00, revaluationSurplusAccountId: $surplusEquityId, revaluationLossAccountId: $lossId);
 ```
 
 ---

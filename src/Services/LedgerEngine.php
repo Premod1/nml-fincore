@@ -1405,6 +1405,46 @@ class LedgerEngine
         return (new BankStatementImportEngine())->importBankStatement($accountId, $content, $format, $reconciliationId);
     }
 
+    /**
+     * Dispose (sell) a Fixed Asset, booking proceeds, accumulated depreciation clearance, and gain/loss.
+     */
+    public function disposeFixedAsset(
+        int $assetId,
+        string $disposalDate,
+        float $proceeds,
+        int $proceedsAccountId,
+        int $gainLossAccountId,
+        ?string $notes = null
+    ): array {
+        return (new FixedAssetLifecycleEngine())->disposeAsset($assetId, $disposalDate, $proceeds, $proceedsAccountId, $gainLossAccountId, $notes);
+    }
+
+    /**
+     * Perform a full scrap write-off or partial impairment write-off on a Fixed Asset.
+     */
+    public function writeOffFixedAsset(
+        int $assetId,
+        string $date,
+        int $lossAccountId,
+        ?float $writeOffAmount = null,
+        ?string $reason = null
+    ): array {
+        return (new FixedAssetLifecycleEngine())->writeOffAsset($assetId, $date, $lossAccountId, $writeOffAmount, $reason);
+    }
+
+    /**
+     * Revalue a Fixed Asset to fair value (IAS 16) adjusting asset cost and Revaluation Surplus / Loss.
+     */
+    public function revalueFixedAsset(
+        int $assetId,
+        string $date,
+        float $fairValue,
+        int $revaluationSurplusAccountId,
+        ?int $revaluationLossAccountId = null
+    ): array {
+        return (new FixedAssetLifecycleEngine())->revalueAsset($assetId, $date, $fairValue, $revaluationSurplusAccountId, $revaluationLossAccountId);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
