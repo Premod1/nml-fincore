@@ -187,6 +187,7 @@ class LedgerEngine
                                 'department_code'    => $line['department_code'] ?? null,
                                 'project_code'       => $line['project_code'] ?? null,
                                 'cash_flow_tag'      => $line['cash_flow_tag'] ?? null,
+                                '_tags'              => $line['tags'] ?? null,
                             ];
 
                             // Push automatic tax line
@@ -205,6 +206,7 @@ class LedgerEngine
                                 'department_code'    => $line['department_code'] ?? null,
                                 'project_code'       => $line['project_code'] ?? null,
                                 'cash_flow_tag'      => $line['cash_flow_tag'] ?? null,
+                                '_tags'              => $line['tags'] ?? null,
                             ];
 
                             continue;
@@ -227,12 +229,18 @@ class LedgerEngine
                         'department_code'    => $line['department_code'] ?? null,
                         'project_code'       => $line['project_code'] ?? null,
                         'cash_flow_tag'      => $line['cash_flow_tag'] ?? null,
+                        '_tags'              => $line['tags'] ?? null,
                     ];
                 }
             }
 
             foreach ($processedLines as $processedLine) {
-                $entry->lines()->create($processedLine);
+                $tags = $processedLine['_tags'] ?? null;
+                unset($processedLine['_tags']);
+                $createdLine = $entry->lines()->create($processedLine);
+                if (is_array($tags) && !empty($tags)) {
+                    (new LedgerTaggingEngine())->tagLine($createdLine->id, $tags);
+                }
             }
 
             return $entry;
@@ -1564,6 +1572,21 @@ class LedgerEngine
     public function accrueLatePaymentInterest(array $data): array
     {
         return (new PaymentTermsEngine())->accrueLatePaymentInterest($data);
+    }
+
+    public function tagJournalLine(int $lineId, array $tags): array
+    {
+        return (new LedgerTaggingEngine())->tagLine($lineId, $tags);
+    }
+
+    public function getTagTrialBalance(array $tags, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null): array
+    {
+        return (new LedgerTaggingEngine())->getTagTrialBalance($tags, $startDate, $endDate, $sbuCode);
+    }
+
+    public function getTagSummaryReport(string $tagKey, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null): array
+    {
+        return (new LedgerTaggingEngine())->getTagSummaryReport($tagKey, $startDate, $endDate, $sbuCode);
     }
 
     private function normalizeStartDate(?string $date): ?string

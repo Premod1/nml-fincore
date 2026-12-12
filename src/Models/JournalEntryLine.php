@@ -65,6 +65,11 @@ class JournalEntryLine extends Model
         return $this->morphTo();
     }
 
+    public function tags(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(JournalEntryLineTag::class, 'journal_entry_line_id');
+    }
+
     protected static function booted(): void
     {
         static::updating(function (JournalEntryLine $line) {

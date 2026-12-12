@@ -84,6 +84,9 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\PaymentRun dispatchPaymentRun(int $paymentRunId, ?int $userId = null)
  * @method static array settleWithEarlyDiscount(array $data)
  * @method static array accrueLatePaymentInterest(array $data)
+ * @method static array tagJournalLine(int $lineId, array $tags)
+ * @method static array getTagTrialBalance(array $tags, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null)
+ * @method static array getTagSummaryReport(string $tagKey, ?string $startDate = null, ?string $endDate = null, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

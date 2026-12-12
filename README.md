@@ -107,6 +107,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Customer & vendor credit/debit notes**: Issues Credit Memos (sales returns) and Vendor Debit Memos (purchase returns) with line-level invoice allocation and over-allocation protection.
 * **Batch payment runs & disbursement files**: Generates SEPA ISO 20022 (`pain.001.001.03`), NACHA ACH, and CSV vendor disbursement files with one-click bulk AP settlement posting.
 * **Early payment cash discounts & late interest**: Automates `2/10 Net 30` cash discount calculations (allowed/received) and overdue customer late payment interest accruals.
+* **Flexible key-value transaction tagging**: Attach arbitrary custom analytical tags (e.g., `campaign`, `vehicle_id`) to journal lines and run tag-filtered Trial Balances & summary reports without modifying your Chart of Accounts.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1651,7 +1652,28 @@ $interest = FinCore::accrueLatePaymentInterest([
 
 ---
 
-### 26. Running Tests
+### 26. Flexible Ledger Transaction Tagging & Custom Analytical Attributes
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// Tag journal lines inline during creation
+FinCore::createJournalEntry([
+    'date'  => '2026-06-12',
+    'lines' => [
+        ['account_id' => $adExpenseId, 'type' => 'debit', 'amount' => 50000.00, 'tags' => ['campaign' => 'summer_sale', 'channel' => 'fb']],
+        ['account_id' => $bankId, 'type' => 'credit', 'amount' => 50000.00],
+    ],
+])->post();
+
+// Run tag-filtered Trial Balance & Campaign Profitability Summary
+$tagTb = FinCore::getTagTrialBalance(['campaign' => 'summer_sale', 'channel' => 'fb'], '2026-06-01', '2026-06-30');
+$campaignReport = FinCore::getTagSummaryReport('campaign', '2026-06-01', '2026-06-30');
+```
+
+---
+
+### 27. Running Tests
 
 Run the package test suite using PHPUnit:
 
