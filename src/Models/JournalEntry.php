@@ -34,6 +34,9 @@ class JournalEntry extends Model
         'reviewer_note',
         'rejection_reason',
         'approval_level',
+        'chain_sequence',
+        'previous_hash',
+        'entry_hash',
     ];
 
     protected $casts = [
@@ -177,10 +180,16 @@ class JournalEntry extends Model
         // 4. Enforce Multi-Dimensional Segment Validation (Cost Center, Profit Center, Department, Project)
         (new \Nml\FinCore\Services\DimensionAccountingEngine())->validateEntrySegments($this);
 
+        $approvedAt = $this->approved_at ?? now();
+        $seal = (new \Nml\FinCore\Services\LedgerIntegrityEngine())->buildSealPayload($this, $approvedAt->format('Y-m-d H:i:s'));
+
         $this->update([
-            'status' => JvStatus::POSTED,
-            'approved_by' => $userId ?? auth()->id() ?? $this->approved_by,
-            'approved_at' => $this->approved_at ?? now(),
+            'status'         => JvStatus::POSTED,
+            'approved_by'    => $userId ?? auth()->id() ?? $this->approved_by,
+            'approved_at'    => $approvedAt,
+            'chain_sequence' => $seal['chain_sequence'],
+            'previous_hash'  => $seal['previous_hash'],
+            'entry_hash'     => $seal['entry_hash'],
         ]);
     }
 

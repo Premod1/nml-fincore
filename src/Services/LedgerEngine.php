@@ -1679,6 +1679,11 @@ class LedgerEngine
         return (new VendorTaxReportingEngine())->export1099ElectronicFile($taxYear, $classification);
     }
 
+    public function verifyLedgerIntegrity(): array
+    {
+        return (new LedgerIntegrityEngine())->verifyLedgerIntegrity();
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;

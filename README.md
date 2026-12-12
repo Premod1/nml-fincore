@@ -114,6 +114,7 @@ php artisan vendor:publish --tag=fincore-config
 * **OECD SAF-T, XBRL & Excel compliance exports**: Exports standardized OECD SAF-T XML audit files, IFRS XBRL financial statements, and multi-tab Excel workbooks with live formulas.
 * **Sub-ledger to GL reconciliation audit engine**: Automatically cross-verifies AR, AP, and Fixed Asset sub-ledgers against GL control accounts and flags untagged outlier transactions.
 * **Vendor 1099 & tax form reporting**: Tracks vendor tax classifications (`1099-NEC`, `1099-MISC`, W-9 status), aggregates annual payments above statutory thresholds, and exports 1099 electronic filing schedules.
+* **Cryptographic SHA-256 hash chaining**: Seals every posted journal entry onto an immutable cryptographic hash chain to detect silent database row tampering or deletions via `php artisan fincore:verify-ledger-integrity`.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1796,7 +1797,25 @@ $csvExport   = FinCore::export1099ElectronicFile(taxYear: 2026, classification: 
 
 ---
 
-### 33. Running Tests
+### 33. Cryptographic Hash Chaining & Ledger Integrity Verification
+
+Every posted journal entry is automatically sealed with a sequential `chain_sequence`, `previous_hash`, and SHA-256 `entry_hash` covering its metadata and lines:
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+$integrity = FinCore::verifyLedgerIntegrity();
+// Returns: ['is_valid' => true, 'checked_count' => 150, 'violations' => []]
+```
+
+Run via Artisan CLI (e.g., nightly cron audit):
+```bash
+php artisan fincore:verify-ledger-integrity
+```
+
+---
+
+### 34. Running Tests
 
 Run the package test suite using PHPUnit:
 

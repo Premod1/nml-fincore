@@ -103,6 +103,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\VendorTaxProfile registerVendorTaxProfile(array $data)
  * @method static array generate1099Report(int $taxYear, ?string $classification = null)
  * @method static string export1099ElectronicFile(int $taxYear, ?string $classification = null)
+ * @method static array verifyLedgerIntegrity()
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
