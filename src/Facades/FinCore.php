@@ -78,6 +78,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Nml\FinCore\Models\BudgetCommitment releaseBudgetCommitment(int $commitmentId, string $status = 'liquidated')
  * @method static array transferBudget(int $fromAccountId, int $toAccountId, int $year, int $month, float $amount, ?string $sbuCode = null)
  * @method static array rollForwardUnusedBudget(int $accountId, int $fromYear, int $fromMonth, int $toYear, int $toMonth, ?string $sbuCode = null)
+ * @method static \Nml\FinCore\Models\BankMatchingRule createBankMatchingRule(array $data)
+ * @method static array matchBankReconciliationByRules(int $reconciliationId, bool $autoClear = true, int $minConfidence = 70)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

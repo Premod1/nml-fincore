@@ -673,6 +673,10 @@ use Nml\FinCore\Facades\FinCore;
 // Manually clear a ledger line
 FinCore::manuallyClearLine($reconciliation->id, $lineId = 42, '2026-06-25');
 
+// Rule-Based Auto-Matcher with regex narration & confidence scoring
+FinCore::createBankMatchingRule(['name' => 'Vendor Wire Rule', 'amount_tolerance' => 0.05, 'date_window_days' => 3, 'narration_regex' => '/ACME/i', 'min_confidence' => 75]);
+$ruleMatches = FinCore::matchBankReconciliationByRules($reconciliation->id, autoClear: true);
+
 // Finalize and close the reconciliation statement
 FinCore::finalizeReconciliation($reconciliation->id);
 ```

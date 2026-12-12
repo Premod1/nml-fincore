@@ -1536,6 +1536,16 @@ class LedgerEngine
         return (new BudgetControlEngine())->rollForwardUnusedBudget($accountId, $fromYear, $fromMonth, $toYear, $toMonth, $sbuCode);
     }
 
+    public function createBankMatchingRule(array $data): \Nml\FinCore\Models\BankMatchingRule
+    {
+        return (new BankMatchingRuleEngine())->createRule($data);
+    }
+
+    public function matchBankReconciliationByRules(int $reconciliationId, bool $autoClear = true, int $minConfidence = 70): array
+    {
+        return (new BankMatchingRuleEngine())->matchReconciliationByRules($reconciliationId, $autoClear, $minConfidence);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
