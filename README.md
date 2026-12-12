@@ -101,6 +101,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Fiscal year closing engine**: Automatically zero-out temporary Revenue/Expense accounts and transfers Net Profit/Loss to Retained Earnings.
 * **Automated revenue recognition & expense amortization (ASC 606 / IFRS 15)**: Supports straight-line, daily pro-rata, and milestone schedules with watermark tracking, prospective contract modifications, early termination settlements, and monthly waterfall forecasts.
 * **Multi-dimensional cost center & profit center accounting**: Supports Cost Centers, Profit Centers, Departments, and Projects on journal lines with mandatory segment validation rules, segment-level P&L, and Cost Center budget variance reporting.
+* **Intercompany transactions & group consolidation**: Automates reciprocal Due To / Due From entries across legal entities and generates consolidated Balance Sheets & Income Statements with currency harmonization and intercompany eliminations.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1374,7 +1375,54 @@ $variance = FinCore::getCostCenterVarianceReport(
 
 ---
 
-### 19. Running Tests
+### 19. Intercompany Transactions & Multi-Entity Consolidation Engine
+
+Manage multi-company corporate groups with automated reciprocal Due To / Due From postings, currency translation harmonization, and automatic elimination of intercompany revenues, expenses, payables, and receivables.
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// 1. Register legal entities in your corporate group
+FinCore::createLegalEntity(['code' => 'HQ_LK', 'name' => 'NML Holdings (LK)', 'functional_currency' => 'LKR', 'sbu_code' => 'HQ_LK']);
+FinCore::createLegalEntity(['code' => 'SUB_US', 'name' => 'NML Americas (US)', 'functional_currency' => 'USD', 'sbu_code' => 'SUB_US']);
+
+// 2. Post reciprocal intercompany management fee (auto-posts Dr Due From / Cr IC Revenue in HQ, Dr IC Expense / Cr Due To in SUB)
+$ic = FinCore::recordIntercompanyTransaction([
+    'date'                      => '2026-04-20',
+    'source_entity'             => 'HQ_LK',
+    'target_entity'             => 'SUB_US',
+    'transaction_type'          => 'revenue_expense',
+    'amount'                    => 100000.00,
+    'due_from_account_id'       => $dueFromAccountId,
+    'due_to_account_id'         => $dueToAccountId,
+    'source_counter_account_id' => $icRevenueAccountId,
+    'target_counter_account_id' => $icExpenseAccountId,
+    'description'               => 'Monthly group management fee',
+]);
+
+// 3. Consolidated Income Statement & Balance Sheet with currency harmonization + automatic eliminations
+$consolidatedPnl = FinCore::getConsolidatedIncomeStatement(
+    entityCodes: ['HQ_LK', 'SUB_US'],
+    startDate: '2026-04-01',
+    endDate: '2026-04-30',
+    reportingCurrency: 'LKR',
+    exchangeRates: ['USD' => 300.0],
+    eliminateIntercompany: true
+);
+
+$consolidatedBs = FinCore::getConsolidatedBalanceSheet(
+    entityCodes: ['HQ_LK', 'SUB_US'],
+    asOfDate: '2026-04-30',
+    reportingCurrency: 'LKR',
+    exchangeRates: ['USD' => 300.0],
+    eliminateIntercompany: true
+);
+// Returns: ['reporting_currency', 'entities', 'gross_totals', 'eliminations', 'consolidated' => ['assets', 'liabilities', 'equity', 'is_balanced']]
+```
+
+---
+
+### 20. Running Tests
 
 Run the package test suite using PHPUnit:
 

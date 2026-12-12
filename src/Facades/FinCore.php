@@ -51,6 +51,10 @@ use Illuminate\Support\Facades\Facade;
  * @method static array getSegmentBreakdownReport(string $dimension, string $startDate, string $endDate, ?string $sbuCode = null)
  * @method static \Nml\FinCore\Models\SegmentBudget setSegmentBudget(int $accountId, string $dimension, string $segmentCode, int $year, int $month, float $amount, ?string $sbuCode = null)
  * @method static array getCostCenterVarianceReport(int $year, int $month, ?string $segmentCode = null, string $dimension = 'cost_center', ?string $sbuCode = null)
+ * @method static \Nml\FinCore\Models\LegalEntity createLegalEntity(array $data)
+ * @method static \Nml\FinCore\Models\IntercompanyTransaction recordIntercompanyTransaction(array $data)
+ * @method static array getConsolidatedIncomeStatement(array $entityCodes, string $startDate, string $endDate, string $reportingCurrency = 'LKR', array $exchangeRates = [], bool $eliminateIntercompany = true)
+ * @method static array getConsolidatedBalanceSheet(array $entityCodes, string $asOfDate, string $reportingCurrency = 'LKR', array $exchangeRates = [], bool $eliminateIntercompany = true)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

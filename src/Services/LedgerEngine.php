@@ -1284,6 +1284,62 @@ class LedgerEngine
         return (new DimensionAccountingEngine())->getCostCenterVarianceReport($year, $month, $segmentCode, $dimension, $sbuCode);
     }
 
+    /**
+     * Register a legal entity for multi-entity intercompany accounting and consolidation.
+     */
+    public function createLegalEntity(array $data): \Nml\FinCore\Models\LegalEntity
+    {
+        return (new IntercompanyEngine())->createEntity($data);
+    }
+
+    /**
+     * Record a reciprocal intercompany transaction posting balanced Due To / Due From entries across entities.
+     */
+    public function recordIntercompanyTransaction(array $data): \Nml\FinCore\Models\IntercompanyTransaction
+    {
+        return (new IntercompanyEngine())->recordTransaction($data);
+    }
+
+    /**
+     * Generate a Consolidated Income Statement (P&L) across multiple entities with currency harmonization and intercompany elimination.
+     */
+    public function getConsolidatedIncomeStatement(
+        array $entityCodes,
+        string $startDate,
+        string $endDate,
+        string $reportingCurrency = 'LKR',
+        array $exchangeRates = [],
+        bool $eliminateIntercompany = true
+    ): array {
+        return (new IntercompanyEngine())->getConsolidatedIncomeStatement(
+            $entityCodes,
+            $startDate,
+            $endDate,
+            $reportingCurrency,
+            $exchangeRates,
+            $eliminateIntercompany
+        );
+    }
+
+    /**
+     * Generate a Consolidated Balance Sheet across multiple entities with currency harmonization and Due To / Due From elimination.
+     */
+    public function getConsolidatedBalanceSheet(
+        array $entityCodes,
+        string $asOfDate,
+        string $reportingCurrency = 'LKR',
+        array $exchangeRates = [],
+        bool $eliminateIntercompany = true
+    ): array {
+        return (new IntercompanyEngine())->getConsolidatedBalanceSheet(
+            $entityCodes,
+            $asOfDate,
+            $reportingCurrency,
+            $exchangeRates,
+            $eliminateIntercompany
+        );
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
