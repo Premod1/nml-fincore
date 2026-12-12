@@ -24,6 +24,7 @@ class JournalEntryLine extends Model
         'profit_center_code',
         'department_code',
         'project_code',
+        'cash_flow_tag',
     ];
 
     protected $casts = [

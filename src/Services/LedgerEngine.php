@@ -185,6 +185,7 @@ class LedgerEngine
                                 'profit_center_code' => $line['profit_center_code'] ?? null,
                                 'department_code'    => $line['department_code'] ?? null,
                                 'project_code'       => $line['project_code'] ?? null,
+                                'cash_flow_tag'      => $line['cash_flow_tag'] ?? null,
                             ];
 
                             // Push automatic tax line
@@ -202,6 +203,7 @@ class LedgerEngine
                                 'profit_center_code' => $line['profit_center_code'] ?? null,
                                 'department_code'    => $line['department_code'] ?? null,
                                 'project_code'       => $line['project_code'] ?? null,
+                                'cash_flow_tag'      => $line['cash_flow_tag'] ?? null,
                             ];
 
                             continue;
@@ -223,6 +225,7 @@ class LedgerEngine
                         'profit_center_code' => $line['profit_center_code'] ?? null,
                         'department_code'    => $line['department_code'] ?? null,
                         'project_code'       => $line['project_code'] ?? null,
+                        'cash_flow_tag'      => $line['cash_flow_tag'] ?? null,
                     ];
                 }
             }
@@ -1443,6 +1446,17 @@ class LedgerEngine
         ?int $revaluationLossAccountId = null
     ): array {
         return (new FixedAssetLifecycleEngine())->revalueAsset($assetId, $date, $fairValue, $revaluationSurplusAccountId, $revaluationLossAccountId);
+    }
+
+    /**
+     * Generate a Direct Method Statement of Cash Flows with Net Income reconciliation matrix.
+     */
+    public function getDirectCashFlowStatement(
+        string $startDate,
+        string $endDate,
+        ?string $sbuCode = null
+    ): array {
+        return (new DirectCashFlowEngine())->getDirectCashFlowStatement($startDate, $endDate, $sbuCode);
     }
 
     private function normalizeStartDate(?string $date): ?string

@@ -87,7 +87,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Trial Balance reporting**: Dynamic Trial Balance generation based on date range and SBU codes.
 * **Balance Sheet reporting**: Dynamic Balance Sheet generation showing Assets, Liabilities, and Equity.
 * **Income Statement (P&L)**: Dynamic Profit & Loss reporting based on Revenue and Expense accounts.
-* **Cash Flow statements**: Automatically generated Cash Flow statements based on account movements.
+* **Cash Flow statements (Indirect & Direct Method)**: Generates both Indirect Method and Direct Method Cash Flow statements with line-level `cash_flow_tag` categorization and Net Income reconciliation matrices.
 * **Multi-SBU / branch reporting**: Tracks entries using Strategic Business Unit (SBU) codes for departmental or branch-level accounting.
 * **Fiscal period locking**: Prevents retrospective postings or modifications to closed accounting periods and years.
 * **Polymorphic transaction linking**: Links journal entries directly to external source models (Invoices, Sales, Purchases, Payments).
@@ -369,6 +369,14 @@ $netIncreaseDecrease = $cashFlow['net_increase_decrease'];
 $beginningCash = $cashFlow['beginning_cash'];
 $endingCash = $cashFlow['ending_cash'];
 $isReconciled = $cashFlow['is_reconciled']; // true if beginningCash + netIncreaseDecrease matches endingCash
+
+// Direct Method Cash Flow Statement (tag cash lines with 'customer_receipts', 'supplier_payments', 'employee_wages', 'taxes_paid', 'investing_outflow', 'financing_inflow', etc.)
+$directCf = FinCore::getDirectCashFlowStatement(
+    startDate: '2026-01-01',
+    endDate: '2026-06-30',
+    sbuCode: 'COLOMBO_SBU' // Optional
+);
+// Returns: operating_activities, investing_activities, financing_activities, is_reconciled, reconciliation_matrix
 ```
 
 ### 7. Managing Entry Statuses

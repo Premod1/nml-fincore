@@ -65,6 +65,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static array disposeFixedAsset(int $assetId, string $disposalDate, float $proceeds, int $proceedsAccountId, int $gainLossAccountId, ?string $notes = null)
  * @method static array writeOffFixedAsset(int $assetId, string $date, int $lossAccountId, ?float $writeOffAmount = null, ?string $reason = null)
  * @method static array revalueFixedAsset(int $assetId, string $date, float $fairValue, int $revaluationSurplusAccountId, ?int $revaluationLossAccountId = null)
+ * @method static array getDirectCashFlowStatement(string $startDate, string $endDate, ?string $sbuCode = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */
