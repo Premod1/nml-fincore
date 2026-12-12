@@ -113,6 +113,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Parameterized journal entry templates**: Reusable memorized templates with safe formula-driven line calculations (e.g., `base_salary * 8%`) and one-click API or Artisan instantiation.
 * **OECD SAF-T, XBRL & Excel compliance exports**: Exports standardized OECD SAF-T XML audit files, IFRS XBRL financial statements, and multi-tab Excel workbooks with live formulas.
 * **Sub-ledger to GL reconciliation audit engine**: Automatically cross-verifies AR, AP, and Fixed Asset sub-ledgers against GL control accounts and flags untagged outlier transactions.
+* **Vendor 1099 & tax form reporting**: Tracks vendor tax classifications (`1099-NEC`, `1099-MISC`, W-9 status), aggregates annual payments above statutory thresholds, and exports 1099 electronic filing schedules.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1774,7 +1775,28 @@ $audit = FinCore::runSubLedgerReconciliationAudit(asOfDate: '2026-06-30');
 
 ---
 
-### 32. Running Tests
+### 32. Vendor 1099 & Tax Form Reporting Engine
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+FinCore::registerVendorTaxProfile([
+    'partnerable_type'    => 'App\Models\Vendor',
+    'partnerable_id'      => 1,
+    'vendor_name'         => 'Jane Consultant LLC',
+    'tin'                 => '12-3456789',
+    'classification'      => '1099-NEC',
+    'w9_status'           => 'verified',
+    'statutory_threshold' => 600.00,
+]);
+
+$summary1099 = FinCore::generate1099Report(taxYear: 2026, classification: '1099-NEC');
+$csvExport   = FinCore::export1099ElectronicFile(taxYear: 2026, classification: '1099-NEC');
+```
+
+---
+
+### 33. Running Tests
 
 Run the package test suite using PHPUnit:
 

@@ -100,6 +100,9 @@ use Illuminate\Support\Facades\Facade;
  * @method static string exportXbrl(string $startDate, string $endDate, string $entityIdentifier = 'NML-FINCORE', ?string $sbuCode = null)
  * @method static string exportExcelWorkbook(string $startDate, string $endDate, ?string $sbuCode = null)
  * @method static array runSubLedgerReconciliationAudit(string $asOfDate)
+ * @method static \Nml\FinCore\Models\VendorTaxProfile registerVendorTaxProfile(array $data)
+ * @method static array generate1099Report(int $taxYear, ?string $classification = null)
+ * @method static string export1099ElectronicFile(int $taxYear, ?string $classification = null)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

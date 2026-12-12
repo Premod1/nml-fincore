@@ -1664,6 +1664,21 @@ class LedgerEngine
         return (new SubLedgerReconciliationAuditEngine())->runAudit($asOfDate);
     }
 
+    public function registerVendorTaxProfile(array $data): \Nml\FinCore\Models\VendorTaxProfile
+    {
+        return (new VendorTaxReportingEngine())->registerVendorTaxProfile($data);
+    }
+
+    public function generate1099Report(int $taxYear, ?string $classification = null): array
+    {
+        return (new VendorTaxReportingEngine())->generate1099Report($taxYear, $classification);
+    }
+
+    public function export1099ElectronicFile(int $taxYear, ?string $classification = null): string
+    {
+        return (new VendorTaxReportingEngine())->export1099ElectronicFile($taxYear, $classification);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
