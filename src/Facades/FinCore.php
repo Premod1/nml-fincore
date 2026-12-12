@@ -82,6 +82,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static array matchBankReconciliationByRules(int $reconciliationId, bool $autoClear = true, int $minConfidence = 70)
  * @method static \Nml\FinCore\Models\PaymentRun createPaymentRun(array $data)
  * @method static \Nml\FinCore\Models\PaymentRun dispatchPaymentRun(int $paymentRunId, ?int $userId = null)
+ * @method static array settleWithEarlyDiscount(array $data)
+ * @method static array accrueLatePaymentInterest(array $data)
  * 
  * @see \Nml\FinCore\Services\LedgerEngine
  */

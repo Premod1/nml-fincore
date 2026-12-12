@@ -106,6 +106,7 @@ php artisan vendor:publish --tag=fincore-config
 * **Automated bank statement import & parser**: Ingests OFX, QIF, SWIFT MT940, and ISO 20022 CAMT.053 bank statements with SHA-256 duplicate detection and automatic staging for reconciliation.
 * **Customer & vendor credit/debit notes**: Issues Credit Memos (sales returns) and Vendor Debit Memos (purchase returns) with line-level invoice allocation and over-allocation protection.
 * **Batch payment runs & disbursement files**: Generates SEPA ISO 20022 (`pain.001.001.03`), NACHA ACH, and CSV vendor disbursement files with one-click bulk AP settlement posting.
+* **Early payment cash discounts & late interest**: Automates `2/10 Net 30` cash discount calculations (allowed/received) and overdue customer late payment interest accruals.
 * **Full audit trail & activity logging**: Automatically logs all creations, updates, status transitions, and deletions, capturing user ID, IP address, user agent, and JSON diffs.
 
 ---
@@ -1619,7 +1620,38 @@ $dispatched = FinCore::dispatchPaymentRun($run->id, userId: auth()->id());
 
 ---
 
-### 25. Running Tests
+### 25. Early Payment Cash Discounts & Late Payment Interest
+
+```php
+use Nml\FinCore\Facades\FinCore;
+
+// 2/10 Net 30 Early Settlement
+$settlement = FinCore::settleWithEarlyDiscount([
+    'settlement_type'     => 'receivable',
+    'gross_amount'        => 100000.00,
+    'invoice_date'        => '2026-06-01',
+    'settlement_date'     => '2026-06-08',
+    'discount_days'       => 10,
+    'discount_rate'       => 2.0,
+    'control_account_id'  => $arAccountId,
+    'bank_account_id'     => $bankAccountId,
+    'discount_account_id' => $cashDiscountAllowedAccountId,
+]);
+
+// Late Payment Interest Accrual on Overdue Balance
+$interest = FinCore::accrueLatePaymentInterest([
+    'overdue_amount'             => 100000.00,
+    'annual_interest_rate'       => 12.0,
+    'due_date'                   => '2026-05-01',
+    'as_of_date'                 => '2026-05-31',
+    'receivable_account_id'      => $arAccountId,
+    'interest_income_account_id' => $interestIncomeAccountId,
+]);
+```
+
+---
+
+### 26. Running Tests
 
 Run the package test suite using PHPUnit:
 

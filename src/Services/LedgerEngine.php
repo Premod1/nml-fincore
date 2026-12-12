@@ -1556,6 +1556,16 @@ class LedgerEngine
         return (new PaymentRunEngine())->dispatchPaymentRun($paymentRunId, $userId);
     }
 
+    public function settleWithEarlyDiscount(array $data): array
+    {
+        return (new PaymentTermsEngine())->settleWithEarlyDiscount($data);
+    }
+
+    public function accrueLatePaymentInterest(array $data): array
+    {
+        return (new PaymentTermsEngine())->accrueLatePaymentInterest($data);
+    }
+
     private function normalizeStartDate(?string $date): ?string
     {
         return ($date && strlen($date) === 10) ? $date . ' 00:00:00' : $date;
